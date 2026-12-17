@@ -1,5 +1,7 @@
 # Deployment
 
+> Hosting on **Dokploy** with the separate admin dashboard: follow [DOKPLOY.md](DOKPLOY.md) step by step.
+
 ## Requirements
 
 - **Node.js** 20.9 or newer.
@@ -80,7 +82,7 @@ curl -fsS -H "Authorization: Bearer $CRON_SECRET" https://your-domain/api/cron/e
 
 ## Images
 
-With `STORAGE_DRIVER=local`, uploads are written to `public/uploads/`. That works only on a single server with persistent disk. Use `s3` in production. Uploads are checked by content (magic bytes: JPEG, PNG, WebP or AVIF only), limited to 10 MB each, and renamed with random keys.
+With `STORAGE_DRIVER=local`, uploads are written to `LOCAL_UPLOAD_DIR` (default `public/uploads/`) and served at `/uploads/…`. That works only on a single server with a persistent disk or volume (see DOKPLOY.md). With several servers, use `s3`. Uploads are checked by content (magic bytes: JPEG, PNG, WebP or AVIF only), limited to 10 MB each, and renamed with random keys.
 
 ## Security notes
 

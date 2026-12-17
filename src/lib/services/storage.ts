@@ -6,11 +6,17 @@ import { randomToken } from "@/lib/security/tokens";
 
 /**
  * Image and video storage. Drivers:
- *  - "local": writes to /public/uploads (development / single server).
+ *  - "local": writes to LOCAL_UPLOAD_DIR (default public/uploads), served at /uploads/… (single server; in Docker use a
+ *             persistent volume, shared with the dashboard app).
  *  - "s3": any S3-compatible bucket (AWS S3, Cloudflare R2, Backblaze, MinIO) served via CDN
  *          at STORAGE_PUBLIC_URL. Requests are signed with AWS Signature V4.
  * Files are never stored in the database; only their URL and key.
  */
+/** Absolute folder used by the "local" driver. */
+export function localUploadRoot(): string {
+  return path.resolve(/* turbopackIgnore: true */ process.cwd(), env.storage.localDir);
+}
+
 export const ALLOWED_IMAGE_TYPES: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/avif": "avif" };
 export const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
 
@@ -54,7 +60,7 @@ export async function storeImage(file: File, folder = "products"): Promise<{ url
     await s3Put(key, buf, type);
     return { url: `${env.storage.publicUrl!.replace(/\/$/, "")}/${key}`, key, width: dims?.width ?? null, height: dims?.height ?? null };
   }
-  const dest = path.join(process.cwd(), "public", "uploads", key);
+  const dest = path.join(/* turbopackIgnore: true */ localUploadRoot(), key);
   await mkdir(path.dirname(dest), { recursive: true });
   await writeFile(dest, buf);
   return { url: `/uploads/${key}`, key, width: dims?.width ?? null, height: dims?.height ?? null };
@@ -83,7 +89,7 @@ export async function storeVideo(buf: Buffer, folder = "videos"): Promise<{ url:
     await s3Put(key, buf, type);
     return { url: `${env.storage.publicUrl!.replace(/\/$/, "")}/${key}`, key };
   }
-  const dest = path.join(process.cwd(), "public", "uploads", key);
+  const dest = path.join(/* turbopackIgnore: true */ localUploadRoot(), key);
   await mkdir(path.dirname(dest), { recursive: true });
   await writeFile(dest, buf);
   return { url: `/uploads/${key}`, key };
@@ -93,7 +99,7 @@ export async function deleteStoredImage(key: string | null | undefined) {
   if (!key || key.includes("..")) return;
   try {
     if (env.storage.driver === "s3") await s3Request("DELETE", key);
-    else await unlink(path.join(process.cwd(), "public", "uploads", key));
+    else await unlink(path.join(/* turbopackIgnore: true */ localUploadRoot(), key));
   } catch (e) {
     console.warn("[storage] delete failed", key, e);
   }

@@ -56,6 +56,8 @@ export const env = {
   // Storage
   storage: {
     driver: (read("STORAGE_DRIVER") ?? "local").toLowerCase(),
+    // Local driver only: folder for uploads (relative to the app or absolute). In Docker, point it at a mounted volume shared with the dashboard.
+    localDir: read("LOCAL_UPLOAD_DIR") ?? "public/uploads",
     endpoint: read("STORAGE_ENDPOINT"), region: read("STORAGE_REGION") ?? "auto", bucket: read("STORAGE_BUCKET"),
     accessKey: read("STORAGE_ACCESS_KEY"), secretKey: read("STORAGE_SECRET_KEY"), publicUrl: read("STORAGE_PUBLIC_URL"),
   },
