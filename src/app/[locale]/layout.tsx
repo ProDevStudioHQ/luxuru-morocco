@@ -24,6 +24,7 @@ import { Effects } from "@/components/ui/Effects";
 import { CookieConsent } from "@/components/layout/CookieConsent";
 import { JsonLd, organizationLd } from "@/lib/seo";
 import { countryOptions } from "@/lib/countries";
+import { themeCss } from "@/lib/theme";
 
 const display = Bodoni_Moda({ subsets: ["latin"], weight: ["400", "500", "600"], style: ["normal", "italic"], variable: "--font-display", display: "swap" });
 const mono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-mono-face", display: "swap" });
@@ -56,26 +57,36 @@ export default async function LocaleLayout({ children, params }: { children: Rea
   const { locale: raw } = await params;
   if (!isLocale(raw)) notFound();
   const locale = raw as Locale;
-  const [dict, categories, currencies, display_, cart, wish, user, brand, wa, social, contact] = await Promise.all([
+  const [dict, categories, currencies, display_, cart, wish, user, brand, wa, social, contact, theme, navigation] = await Promise.all([
     getDictionary(locale), getCategoryTree(locale), listCurrencies(), getDisplayCurrency(), cartSnapshot(locale).catch(() => ({ count: 0, lines: [], subtotal: 0, discount: 0, coupon: null, freeShipping: false })),
     wishlistProductIds(), getCurrentUser(), getSetting("brand"), whatsappNumber(), getSetting("social"), getSetting("contact"),
+    getSetting("theme"), getSetting("navigation"),
   ]);
+  // Colours and menu are managed in the dashboard (Settings "theme" / "navigation").
+  const css = themeCss(theme);
+  const hidden = new Set(navigation.hiddenCategorySlugs);
+  const navLinks = navigation.links
+    .filter((l) => l.href && (l.href.startsWith("/") || /^https:\/\//.test(l.href)))
+    .map((l) => ({ label: tr(l.label, locale), href: l.href.startsWith("/") ? `/${locale}${l.href === "/" ? "" : l.href}` : l.href }))
+    .filter((l) => l.label);
   const money = moneyContext(display_, decimalsFor(env.baseCurrency));
   const cur = currencies.map((c) => ({ code: c.code, name: c.name }));
-  const navCats = categories.map((c) => ({ slug: c.slug, name: c.name, imageUrl: c.imageUrl, children: c.children.map((x) => ({ slug: x.slug, name: x.name, imageUrl: x.imageUrl })) }));
+  const navCats = categories.filter((c) => !hidden.has(c.slug)).map((c) => ({ slug: c.slug, name: c.name, imageUrl: c.imageUrl, children: c.children.map((x) => ({ slug: x.slug, name: x.name, imageUrl: x.imageUrl })) }));
 
   return (
     <html lang={locale} dir={dir(locale)} className={`${display.variable} ${body.variable} ${mono.variable} ${arDisplay.variable} ${arBody.variable}`} suppressHydrationWarning>
       <head>
         {/* Theme before first paint (no flash). Static string, no user input. */}
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        {/* Dashboard colours: built only from validated #rrggbb values (src/lib/theme.ts). */}
+        {css && <style dangerouslySetInnerHTML={{ __html: css }} />}
       </head>
       <body className="flex min-h-dvh flex-col">
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-[100] focus:bg-charcoal focus:px-4 focus:py-3 focus:text-white">{dict.nav.skipToContent}</a>
         <JsonLd data={organizationLd(brand, social, contact)} />
         <ShopProvider locale={locale} dict={dict} money={money} initialCart={cart} initialWishlist={wish} countries={countryOptions(locale)}>
           <AnnouncementBar locale={locale} dict={dict} currencies={cur} />
-          <Header brandName={brand.name} logoUrl={brand.logoUrl} categories={navCats} currencies={cur} signedIn={!!user} />
+          <Header brandName={brand.name} logoUrl={brand.logoUrl} categories={navCats} currencies={cur} signedIn={!!user} extraLinks={navLinks} showContact={navigation.showContact} showShop={navigation.showShop} />
           <main id="main" className="flex-1">{children}</main>
           <Footer locale={locale} dict={dict} categories={categories} currencies={cur} />
           <CartDrawer />

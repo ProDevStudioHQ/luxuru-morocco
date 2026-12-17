@@ -15,6 +15,8 @@ export const env = {
   demoPurchasable: process.env.NODE_ENV !== "production" || read("ALLOW_DEMO_PURCHASE") === "true",
   isProd: process.env.NODE_ENV === "production",
   cronSecret: read("CRON_SECRET"),
+  /** Shared with the admin dashboard app (luxuru-morocco-dashboiard) so it can refresh cached pages after a save. */
+  dashboardRevalidateSecret: read("DASHBOARD_REVALIDATE_SECRET"),
 
   // Payments — comma separated list of enabled providers: cmi,stripe,paypal,bank_transfer
   paymentProviders: (read("PAYMENT_PROVIDERS") ?? read("PAYMENT_PROVIDER") ?? "")

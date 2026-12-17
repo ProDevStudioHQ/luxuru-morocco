@@ -13,7 +13,7 @@ import { ThemeToggle } from "./ThemeToggle";
 import { categoryIcon } from "@/lib/category-icons";
 
 export type NavCategory = { slug: string; name: string; imageUrl: string | null; children: { slug: string; name: string; imageUrl: string | null }[] };
-type Props = { brandName: string; logoUrl: string | null; categories: NavCategory[]; currencies: { code: string; name: string }[]; signedIn: boolean };
+type Props = { brandName: string; logoUrl: string | null; categories: NavCategory[]; currencies: { code: string; name: string }[]; signedIn: boolean; extraLinks?: { label: string; href: string }[]; showContact?: boolean; showShop?: boolean };
 type NavItem = { label: string; href: string; mega?: NavCategory; className?: string; compact?: boolean };
 
 /**
@@ -21,7 +21,7 @@ type NavItem = { label: string; href: string; mega?: NavCategory; className?: st
  * Row 1: menu (mobile) · brand · search field (desktop) · account / wishlist / bag.
  * Row 2 (desktop): category navigation with mega-menus.
  */
-export function Header({ brandName, logoUrl, categories, currencies, signedIn }: Props) {
+export function Header({ brandName, logoUrl, categories, currencies, signedIn, extraLinks = [], showContact = true, showShop = true }: Props) {
   const { locale, dict, cart, setDrawerOpen, wishlist } = useShop();
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
@@ -65,11 +65,14 @@ export function Header({ brandName, logoUrl, categories, currencies, signedIn }:
   const shopItem: NavItem = { label: dict.nav.shop, href: lp(locale, "/categories"), mega: { slug: ALL, name: dict.nav.shopAll, imageUrl: null, children: categories.map((c) => ({ slug: c.slug, name: c.name, imageUrl: c.imageUrl })) } };
   // Desktop pill: Shop (panel with every category) + one item per category + Contact. Home is the wordmark;
   // Our Story and Journal live in the footer and the mobile menu (the pill has no room for them).
-  const navItems: NavItem[] = [shopItem, ...categoryItems, { label: dict.nav.contact, href: lp(locale, "/contact") }];
+  // Which items appear is set in the dashboard (Settings "navigation"): hidden categories, extra links, Shop and Contact.
+  const extraItems: NavItem[] = extraLinks.map((l) => ({ label: l.label, href: l.href, compact: true }));
+  const navItems: NavItem[] = [...(showShop ? [shopItem] : []), ...categoryItems, ...extraItems, ...(showContact ? [{ label: dict.nav.contact, href: lp(locale, "/contact") }] : [])];
   const mobileItems: NavItem[] = [
     { label: dict.nav.home, href: home },
     { label: dict.nav.shopAll, href: lp(locale, "/shop") },
     ...categoryItems.map((i) => ({ ...i, label: categories.find((c) => i.href.endsWith(`/${c.slug}`))?.name ?? i.label })),
+    ...extraItems,
     { label: dict.trade.navLabel, href: lp(locale, "/trade") },
     { label: dict.nav.story, href: lp(locale, "/about") },
     { label: dict.nav.journal, href: lp(locale, "/journal") },

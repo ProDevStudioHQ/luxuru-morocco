@@ -20,7 +20,17 @@ export type BrandSettings = {
 };
 export type ContactSettings = { email: string; phone: string; whatsapp: string; hours: L; address: string };
 export type SocialSettings = { instagram: string; facebook: string; pinterest: string; tiktok: string; youtube: string };
-export type AnnouncementSettings = { enabled: boolean; text: L; href: string };
+export type AnnouncementSettings = {
+  enabled: boolean; text: L; href: string;
+  /** Bar colours as #rrggbb; empty = the design's default rust gradient / white text. */
+  background: string; textColor: string;
+  /** Desktop extras on the bar: help links (track order, contact, trade) and the language/currency pickers. */
+  showLinks: boolean; showSwitchers: boolean;
+};
+/** Brand colours as #rrggbb; empty = design default. Applied as CSS variables on every page. */
+export type ThemeSettings = { primary: string; accent: string; night: string; background: string; surface: string; ink: string };
+/** Header menu: which top-level categories appear, extra links, and the Contact item. */
+export type NavigationSettings = { hiddenCategorySlugs: string[]; links: { label: L; href: string }[]; showContact: boolean; showShop: boolean };
 export type HomeCollectionCard = { categorySlug: string; title: L; description: L; imageUrl: string };
 export type HomepageSettings = {
   hero: { imageUrl: string; imageAlt: L; eyebrow: L; title: L; subtitle: L; secondary: L; primaryHref: string; secondaryHref: string; primaryLabel: L; secondaryLabel: L };
@@ -51,6 +61,8 @@ export type SettingsMap = {
   contact: ContactSettings;
   social: SocialSettings;
   announcement: AnnouncementSettings;
+  theme: ThemeSettings;
+  navigation: NavigationSettings;
   homepage: HomepageSettings;
   store: StoreSettings;
 };
@@ -81,7 +93,10 @@ export const DEFAULT_SETTINGS: SettingsMap = {
     enabled: true,
     text: L3("Authentic Moroccan Craftsmanship — Shipping Worldwide", "Artisanat marocain authentique — Livraison dans le monde entier", "حِرفية مغربية أصيلة — شحن إلى جميع أنحاء العالم"),
     href: "",
+    background: "", textColor: "", showLinks: true, showSwitchers: true,
   },
+  theme: { primary: "", accent: "", night: "", background: "", surface: "", ink: "" },
+  navigation: { hiddenCategorySlugs: [], links: [], showContact: true, showShop: true },
   homepage: {
     hero: {
       imageUrl: "/images/hero-office-mosaic-desk.jpg",

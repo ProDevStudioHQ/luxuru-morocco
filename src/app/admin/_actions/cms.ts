@@ -106,7 +106,7 @@ export async function saveSettings(fd: FormData) {
     await saveSetting("contact", { email, phone: str(fd, "contact.phone", 40), whatsapp: str(fd, "contact.whatsapp", 40).replace(/[^\d+]/g, ""), hours: loc3(fd, "contact.hours", 300), address: str(fd, "contact.address", 500) });
     const url = (k: string) => { const v = str(fd, k, 300); if (v && !/^https:\/\//.test(v)) throw new AdminInputError(`${k}: must start with https://`); return v; };
     await saveSetting("social", { instagram: url("social.instagram"), facebook: url("social.facebook"), pinterest: url("social.pinterest"), tiktok: url("social.tiktok"), youtube: url("social.youtube") });
-    await saveSetting("announcement", { enabled: bool(fd, "announcement.enabled"), text: loc3(fd, "announcement.text", 200), href: str(fd, "announcement.href", 300) });
+    await saveSetting("announcement", { ...(await getSetting("announcement")), enabled: bool(fd, "announcement.enabled"), text: loc3(fd, "announcement.text", 200), href: str(fd, "announcement.href", 300) });
     await saveSetting("store", { ...store, defaultDisplayCurrency: display, lowStockThreshold: int(fd, "store.lowStockThreshold", { min: 0, max: 1000 }) ?? store.lowStockThreshold,
       returnsWindowDays: int(fd, "store.returnsWindowDays", { min: 0, max: 365 }), analyticsEnabled: bool(fd, "store.analyticsEnabled"), abandonedCartHours: int(fd, "store.abandonedCartHours", { min: 1, max: 168 }) ?? store.abandonedCartHours });
     const aboutHero = fd.get("about.heroFile");
