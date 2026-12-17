@@ -1,0 +1,91 @@
+import type { Metadata, Viewport } from "next";
+import { notFound } from "next/navigation";
+import { Bodoni_Moda, IBM_Plex_Mono, Schibsted_Grotesk, Noto_Kufi_Arabic, Noto_Sans_Arabic } from "next/font/google";
+import "../globals.css";
+import { dir, isLocale, locales, type Locale } from "@/lib/i18n/config";
+import { getDictionary } from "@/lib/i18n";
+import { getCategoryTree } from "@/lib/services/catalog";
+import { listCurrencies } from "@/lib/services/currency";
+import { cartSnapshot, getDisplayCurrency, moneyContext } from "@/lib/services/snapshot";
+import { wishlistProductIds } from "@/lib/services/wishlist";
+import { getCurrentUser } from "@/lib/auth/session";
+import { getSetting, tr, whatsappNumber } from "@/lib/services/settings";
+import { decimalsFor } from "@/lib/money";
+import { env } from "@/lib/env";
+import { ShopProvider, Toasts } from "@/components/layout/ShopProvider";
+import { Header } from "@/components/layout/Header";
+import { Footer } from "@/components/layout/Footer";
+import { AnnouncementBar } from "@/components/layout/AnnouncementBar";
+import { CartDrawer } from "@/components/cart/CartDrawer";
+import { WhatsAppButton } from "@/components/layout/WhatsAppButton";
+import { ScrollExtras } from "@/components/layout/ScrollExtras";
+import { themeScript } from "@/components/layout/ThemeToggle";
+import { Effects } from "@/components/ui/Effects";
+import { CookieConsent } from "@/components/layout/CookieConsent";
+import { JsonLd, organizationLd } from "@/lib/seo";
+import { countryOptions } from "@/lib/countries";
+
+const display = Bodoni_Moda({ subsets: ["latin"], weight: ["400", "500", "600"], style: ["normal", "italic"], variable: "--font-display", display: "swap" });
+const mono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-mono-face", display: "swap" });
+const body = Schibsted_Grotesk({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-body", display: "swap" });
+const arDisplay = Noto_Kufi_Arabic({ subsets: ["arabic"], weight: ["500", "600", "700"], variable: "--font-ar-display", display: "swap", preload: false });
+const arBody = Noto_Sans_Arabic({ subsets: ["arabic"], weight: ["300", "400", "500", "600"], variable: "--font-ar-body", display: "swap", preload: false });
+
+export const generateStaticParams = () => locales.map((locale) => ({ locale }));
+export const viewport: Viewport = {
+  themeColor: [{ media: "(prefers-color-scheme: light)", color: "#eee7dc" }, { media: "(prefers-color-scheme: dark)", color: "#15110d" }],
+  width: "device-width", initialScale: 1,
+};
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  if (!isLocale(locale)) return {};
+  const [brand, d] = await Promise.all([getSetting("brand"), getDictionary(locale)]);
+  return {
+    metadataBase: new URL(env.siteUrl),
+    title: { default: `${brand.name} — ${d.meta.tagline}`, template: `%s — ${brand.name}` },
+    description: tr(brand.description, locale) || d.meta.defaultDescription,
+    applicationName: brand.name,
+    openGraph: { type: "website", siteName: brand.name, locale: { en: "en_GB", fr: "fr_FR", ar: "ar_MA" }[locale] },
+    twitter: { card: "summary_large_image" },
+    alternates: { languages: Object.fromEntries(locales.map((l) => [l, `/${l}`])) },
+  };
+}
+
+export default async function LocaleLayout({ children, params }: { children: React.ReactNode; params: Promise<{ locale: string }> }) {
+  const { locale: raw } = await params;
+  if (!isLocale(raw)) notFound();
+  const locale = raw as Locale;
+  const [dict, categories, currencies, display_, cart, wish, user, brand, wa, social, contact] = await Promise.all([
+    getDictionary(locale), getCategoryTree(locale), listCurrencies(), getDisplayCurrency(), cartSnapshot(locale).catch(() => ({ count: 0, lines: [], subtotal: 0, discount: 0, coupon: null, freeShipping: false })),
+    wishlistProductIds(), getCurrentUser(), getSetting("brand"), whatsappNumber(), getSetting("social"), getSetting("contact"),
+  ]);
+  const money = moneyContext(display_, decimalsFor(env.baseCurrency));
+  const cur = currencies.map((c) => ({ code: c.code, name: c.name }));
+  const navCats = categories.map((c) => ({ slug: c.slug, name: c.name, imageUrl: c.imageUrl, children: c.children.map((x) => ({ slug: x.slug, name: x.name, imageUrl: x.imageUrl })) }));
+
+  return (
+    <html lang={locale} dir={dir(locale)} className={`${display.variable} ${body.variable} ${mono.variable} ${arDisplay.variable} ${arBody.variable}`} suppressHydrationWarning>
+      <head>
+        {/* Theme before first paint (no flash). Static string, no user input. */}
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
+      <body className="flex min-h-dvh flex-col">
+        <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-[100] focus:bg-charcoal focus:px-4 focus:py-3 focus:text-white">{dict.nav.skipToContent}</a>
+        <JsonLd data={organizationLd(brand, social, contact)} />
+        <ShopProvider locale={locale} dict={dict} money={money} initialCart={cart} initialWishlist={wish} countries={countryOptions(locale)}>
+          <AnnouncementBar locale={locale} dict={dict} currencies={cur} />
+          <Header brandName={brand.name} logoUrl={brand.logoUrl} categories={navCats} currencies={cur} signedIn={!!user} />
+          <main id="main" className="flex-1">{children}</main>
+          <Footer locale={locale} dict={dict} categories={categories} currencies={cur} />
+          <CartDrawer />
+          <Toasts />
+          <ScrollExtras />
+          <Effects />
+          {wa && <WhatsAppButton number={wa} />}
+          <CookieConsent />
+        </ShopProvider>
+      </body>
+    </html>
+  );
+}

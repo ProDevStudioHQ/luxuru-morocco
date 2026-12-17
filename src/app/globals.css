@@ -1,0 +1,478 @@
+@import "tailwindcss";
+
+/* Dark mode is class-based (html.dark), set before first paint by the theme script in [locale]/layout.tsx. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ───────────────────────── LUXURY MOROCCAN · Design tokens ─────────────────────────
+   Source of truth: design-system/luxury-moroccan/MASTER.md
+   Components use semantic names (bg-surface, text-ink, bg-primary…), never raw hex.
+   Tailwind v4 utilities read these as CSS variables, so html.dark only re-points the
+   NEUTRAL tokens below; brand colours (primary, accent, glow, night) are the same in both themes. */
+@theme {
+  /* Brand — espresso, cream and honey amber (warm "lit room" palette) */
+  --color-primary: #e9a23b;        /* primary actions; white text 5.7:1 */
+  --color-primary-deep: #cf8a28;   /* hover / pressed */
+  --color-primary-ink: #7a4a12;    /* violet TEXT on light surfaces (7.1:1); lighter in dark mode */
+  --color-cyan: #d9a35a;           /* gradient end — never body text on white */
+  --color-glow: #f2b75a;           /* highlight on dark surfaces only (10.9:1 on night) */
+  --color-accent: #9a3f1c;         /* pink accent — badges, wishlist; white text 4.6:1 */
+  --color-accent-deep: #7a3116;
+  --color-night: #15110d;          /* always-dark surfaces: top bar, header, hero, footer */
+  --color-night-2: #1f1914;        /* raised layer on night */
+  --color-amber: #c98a2b;          /* icon colour */
+  --color-sky: #5d6b4a;            /* icon colour */
+  --color-gold: #c9a46a;           /* rare ornament */
+  --color-charcoal: #15110d;
+
+  /* Neutrals — these flip in dark mode */
+  --color-ivory: #eee7dc;          /* page background */
+  --color-surface: #f8f3eb;        /* cards, inputs, drawers */
+  --color-sand: #e4dcd0;           /* bands, image placeholders */
+  --color-sand-deep: #d6ccbd;
+  --color-tint: #f2ece3;           /* violet-tinted card */
+  --color-tint-deep: #ddd3c5;      /* tinted borders / hover */
+  --color-ink: #1a1511;            /* text: 19.8:1 */
+  --color-muted: #5b5047;          /* secondary text: 7.7:1 */
+  --color-line: #d9cfc0;
+  --color-line-strong: #c4b8a7;
+  --color-on-primary: #1a1511;    /* text on amber: 8:1 */
+  --color-ring: #a86f1f;           /* focus ring */
+  --color-danger: #b42318;
+  --color-success: #15803d;
+  --color-warning: #8a5a00;
+
+  /* Typography */
+  --font-serif: var(--font-display), "Bodoni Moda", "Didot", Georgia, serif;
+  --font-mono: var(--font-mono-face), "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --font-sans: var(--font-body), "Schibsted Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-arabic-display: var(--font-ar-display), "Noto Kufi Arabic", sans-serif;
+  --font-arabic: var(--font-ar-body), "Noto Sans Arabic", sans-serif;
+
+  --text-2xs: 0.6875rem;
+  --text-display: clamp(2.75rem, 4.4vw + 1rem, 5.25rem);   /* 44px → 84px */
+  --text-h1: clamp(2.125rem, 2.6vw + 1rem, 3.5rem);
+  --text-h2: clamp(1.75rem, 1.7vw + 1rem, 2.75rem);
+  --text-h3: clamp(1.25rem, 0.8vw + 1rem, 1.5rem);
+
+  --tracking-eyebrow: 0.14em;
+  --tracking-brand: 0.22em;
+
+  /* Radius */
+  --radius-xs: 10px;
+  --radius-sm: 14px;
+  --radius-md: 18px;
+  --radius-lg: 24px;
+
+  /* Shadows — violet-tinted depth + glows */
+  --shadow-soft: 0 1px 2px rgb(40 28 16 / 0.05), 0 6px 20px -8px rgb(40 28 16 / 0.14);
+  --shadow-lift: 0 2px 6px rgb(40 28 16 / 0.06), 0 24px 48px -20px rgb(60 40 20 / 0.35);
+  --shadow-glow: 0 0 0 1px rgb(232 176 90 / 0.25), 0 10px 40px -10px rgb(227 160 60 / 0.55);
+  --shadow-glow-cyan: 0 10px 40px -12px rgb(201 140 70 / 0.55);
+  --shadow-drawer: 0 0 0 1px rgb(10 10 11 / 0.04), -24px 0 64px -24px rgb(10 10 11 / 0.3);
+
+  /* Motion — one place for timings */
+  --ease-luxe: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --duration-fast: 180ms;
+  --duration-base: 320ms;
+  --duration-slow: 700ms;
+  --stagger: 80ms;
+
+  --animate-rise: rise 0.9s var(--ease-luxe) both;
+  --animate-fade: fade 1.2s var(--ease-luxe) both;
+  --animate-kenburns: kenburns 24s ease-out both;
+  --animate-pulse-ring: pulse-ring 2.8s ease-out infinite;
+  --animate-float: float 7s ease-in-out infinite;
+
+  @keyframes rise { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: none; } }
+  @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes kenburns { from { transform: scale(1.08); } to { transform: scale(1); } }
+  @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+  @keyframes pulse-ring { 0% { box-shadow: 0 0 0 0 rgb(37 211 102 / 0.35); } 70%, 100% { box-shadow: 0 0 0 14px rgb(37 211 102 / 0); } }
+}
+
+/* Dark theme: re-point neutrals (WCAG AA checked: ink 19:1, muted 7.2:1, primary-ink 10.7:1 on #0a0a0b). */
+html.dark {
+  color-scheme: dark;
+  --color-ivory: #15110d;
+  --color-surface: #1f1a15;
+  --color-sand: #241e18;
+  --color-sand-deep: #30281f;
+  --color-tint: #1b1612;
+  --color-tint-deep: #2e261e;
+  --color-ink: #f2ece3;
+  --color-muted: #a89d8f;
+  --color-line: rgb(255 236 210 / 0.10);
+  --color-line-strong: rgb(255 236 210 / 0.18);
+  --color-primary-ink: #e8b05a;
+  --color-ring: #e8b05a;
+  --color-danger: #f97066;
+  --color-success: #4ade80;
+  --color-warning: #facc15;
+  --shadow-soft: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px -10px rgb(0 0 0 / 0.6);
+  --shadow-lift: 0 2px 6px rgb(0 0 0 / 0.4), 0 24px 48px -20px rgb(227 160 60 / 0.35);
+}
+html:not(.dark) { color-scheme: light; }
+
+/* ───────────────────────── Base ───────────────────────── */
+@layer base {
+  html { -webkit-text-size-adjust: 100%; text-rendering: optimizeLegibility; scroll-behavior: smooth; scroll-padding-top: 9rem; }
+  body { @apply bg-ivory text-ink font-sans antialiased; font-size: 1rem; line-height: 1.6; font-feature-settings: "cv11", "ss01"; }
+  html[lang="ar"] body { font-family: var(--font-arabic); line-height: 1.85; }
+  h1, h2, h3, h4, .font-serif { font-family: var(--font-serif); font-weight: 500; letter-spacing: -0.01em; line-height: 1.08; font-optical-sizing: auto; }
+  html[lang="ar"] .font-mono { font-family: var(--font-arabic); }
+  html[lang="ar"] :is(h1, h2, h3, h4, .font-serif) { font-family: var(--font-arabic-display); font-weight: 600; letter-spacing: 0; line-height: 1.45; }
+  ::selection { background: rgb(227 160 60 / 0.35); }
+  :focus-visible { outline: 2px solid var(--color-ring); outline-offset: 3px; border-radius: 6px; }
+  img { content-visibility: auto; }
+  [hidden] { display: none !important; }
+  button, [role="button"], a, select, summary, label[for] { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+
+/* ───────────────────────── Components ───────────────────────── */
+@layer components {
+  .container-lm { @apply mx-auto w-full max-w-[1400px] px-4 sm:px-6 lg:px-10; }
+  .container-narrow { @apply mx-auto w-full max-w-3xl px-5 sm:px-8; }
+
+  .eyebrow { @apply font-mono text-xs font-medium uppercase text-primary-ink; letter-spacing: 0.08em; }
+  html[lang="ar"] .eyebrow { letter-spacing: 0; font-size: 0.8125rem; }
+  .display { font-size: var(--text-display); line-height: 1.02; letter-spacing: -0.015em; font-weight: 500; }
+  /* The amber italic accent word in headings ("…that glow.") */
+  .accent-word { font-style: italic; color: var(--color-glow); }
+  .accent-word-ink { font-style: italic; color: var(--color-primary-ink); }
+  .h1 { font-size: var(--text-h1); }
+  .h2 { font-size: var(--text-h2); }
+  .h3 { font-size: var(--text-h3); }
+  .brandmark { font-family: var(--font-serif); font-style: italic; font-weight: 500; letter-spacing: 0; }
+
+  /* Buttons — 48px min height (touch), pill shape, sentence-case label */
+  html[lang="ar"] .btn { letter-spacing: 0; font-size: 0.875rem; }
+  .btn-primary { @apply btn shine border-primary bg-primary text-on-primary hover:border-glow hover:bg-glow hover:shadow-glow; }
+  .btn-accent { @apply btn shine border-accent bg-accent text-white hover:border-accent-deep hover:bg-accent-deep; }
+  .btn-outline { @apply btn border-ink/70 bg-transparent text-ink hover:border-ink hover:bg-ink hover:text-surface; }
+  .btn-light { @apply btn border-white/15 bg-white/8 text-white backdrop-blur-md hover:border-white/35 hover:bg-white/14; }
+  .btn-solid-light { @apply btn shine border-primary bg-primary text-on-primary shadow-[0_10px_30px_-10px_rgb(227_160_60/0.7)] hover:border-glow hover:bg-glow; }
+  .btn-sm { @apply min-h-10 px-4 text-[0.8125rem]; }
+  .btn-icon { @apply inline-flex size-11 items-center justify-center rounded-full text-current transition-colors hover:bg-ink/6; }
+
+  .link-quiet { @apply transition-colors hover:text-accent; }
+  .link-arrow { @apply inline-flex items-center gap-2 text-sm font-semibold underline-offset-4 hover:underline; }
+  .link-arrow::after { content: "→"; @apply inline-block transition-transform; transition-duration: var(--duration-base); }
+  html[dir="rtl"] .link-arrow::after { content: "←"; }
+  .link-arrow:hover::after { transform: translateX(3px); }
+  html[dir="rtl"] .link-arrow:hover::after { transform: translateX(-3px); }
+
+  /* Forms */
+  .label { @apply mb-1.5 block text-[0.8125rem] font-medium text-ink; }
+  .input { @apply block min-h-12 w-full rounded-xs border border-line-strong bg-surface px-4 py-2.5 text-[0.9375rem] text-ink placeholder:text-muted/70 transition-[border-color,box-shadow] focus:border-primary focus:shadow-[0_0_0_4px_rgb(227_160_60/0.18)] focus:outline-none aria-invalid:border-danger; }
+  select.input { @apply appearance-none bg-no-repeat pe-10; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none'%3E%3Cpath stroke='%23161616' stroke-width='1.2' d='m1 1.5 5 5 5-5'/%3E%3C/svg%3E"); background-position: right 1rem center; }
+  html[dir="rtl"] select.input { background-position: left 1rem center; }
+  html.dark select.input { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none'%3E%3Cpath stroke='%23fafaf9' stroke-width='1.2' d='m1 1.5 5 5 5-5'/%3E%3C/svg%3E"); }
+  textarea.input { @apply min-h-32 py-3; }
+  .checkbox { @apply size-4.5 shrink-0 rounded-[4px] border-line-strong accent-ink; }
+  .field-error { @apply mt-1.5 text-xs text-danger; }
+  .help { @apply mt-1.5 text-xs text-muted; }
+
+  .card { @apply rounded-md border border-line bg-surface; }
+  .divider { @apply h-px w-full bg-line; }
+  html[lang="ar"] .badge { letter-spacing: 0; font-size: 0.75rem; }
+  .badge-dark { @apply badge bg-night text-white; }
+  .badge-accent { @apply badge bg-accent text-white; }
+  .notice-warn { @apply notice border-[#f1dca7] bg-[#fdf6e3] text-[#6b4700]; }
+  .notice-error { @apply notice border-[#f5c2bd] bg-[#fef3f2] text-danger; }
+  .notice-ok { @apply notice border-[#b8e0c9] bg-[#effaf3] text-success; }
+  html.dark .notice-warn { @apply border-[#facc15]/30 bg-[#facc15]/10 text-[#fde68a]; }
+  html.dark .notice-error { @apply border-danger/30 bg-danger/10; }
+  html.dark .notice-ok { @apply border-success/30 bg-success/10; }
+
+  /* Image frames keep fixed aspect ratios (no CLS) */
+  .frame { @apply relative overflow-hidden rounded-sm bg-sand; }
+  .zoom-on-hover img { @apply transition-transform; transition-duration: var(--duration-slow); transition-timing-function: var(--ease-luxe); }
+  .group:hover .zoom-on-hover img, .zoom-on-hover:hover img { transform: scale(1.035); }
+
+  /* CMS prose */
+  .prose-lm { @apply text-[1rem] leading-relaxed text-ink/85; }
+  .prose-lm h2 { @apply mt-12 mb-4 text-3xl; }
+  .prose-lm h3 { @apply mt-8 mb-3 text-2xl; }
+  .prose-lm h4 { @apply mt-6 mb-2 text-xl; }
+  .prose-lm p { @apply my-4; }
+  .prose-lm ul { @apply my-4 list-disc space-y-1.5 ps-5; }
+  .prose-lm ol { @apply my-4 list-decimal space-y-1.5 ps-5; }
+  .prose-lm a { @apply link; }
+
+  /* Zellige-inspired ornament (gold, used sparingly) */
+  .ornament { @apply hidden; }
+  .ornament::before, .ornament::after { content: ""; @apply h-px w-12 bg-gold/60; }
+
+  .scrollbar-none { scrollbar-width: none; }
+  .scrollbar-none::-webkit-scrollbar { display: none; }
+}
+
+/* Mirror directional icons in RTL */
+html[dir="rtl"] .flip-rtl { transform: scaleX(-1); }
+
+/* Base classes that other component classes build on with @apply must be utilities in Tailwind v4. */
+@utility btn {
+  @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-full border px-6 text-[0.9375rem] font-semibold transition-[background-color,color,border-color,box-shadow,transform] select-none active:scale-[0.98] disabled:opacity-50; letter-spacing: -0.005em; transition-duration: var(--duration-fast);
+}
+
+@utility link {
+  @apply underline decoration-1 underline-offset-4 transition-colors hover:text-accent; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+}
+
+@utility badge {
+  @apply inline-flex items-center rounded-full bg-surface/95 px-2.5 py-1 text-[0.6875rem] font-semibold text-ink shadow-[0_1px_2px_rgb(10_10_11/0.1)] backdrop-blur-sm; letter-spacing: 0.01em;
+}
+
+@utility notice {
+  @apply rounded-sm border border-line bg-sand px-4 py-3 text-sm;
+}
+
+/* ───────────────────────── Glass (dark green surfaces) ───────────────────────── */
+@utility glass {
+  background: linear-gradient(160deg, rgb(255 255 255 / 0.10), rgb(255 255 255 / 0.03));
+  border: 1px solid rgb(255 255 255 / 0.16);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+@utility bg-night-glow {
+  background-color: var(--color-night);
+  background-image:
+    radial-gradient(55% 80% at 88% 0%, rgb(227 160 60 / 0.22), transparent 62%),
+    radial-gradient(45% 70% at 0% 100%, rgb(181 86 47 / 0.16), transparent 70%);
+}
+
+/* ───────────────────────── Scroll effects ───────────────────────── */
+/* Reading progress: a thin gradient bar driven by the page scroll (browsers without scroll timelines simply don't show it). */
+.scroll-progress { position: fixed; inset-inline: 0; top: 0; z-index: 80; height: 3px; background: var(--color-glow); transform: scaleX(0); transform-origin: left; pointer-events: none; }
+html[dir="rtl"] .scroll-progress { transform-origin: right; }
+@supports (animation-timeline: scroll()) {
+  .scroll-progress { animation: scroll-progress linear both; animation-timeline: scroll(root block); }
+}
+@keyframes scroll-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+/* Ticker of styles: two identical tracks slide by one track width. Paused on hover; static with reduced motion. */
+.marquee-track { animation: marquee 45s linear infinite; }
+.marquee:hover .marquee-track { animation-play-state: paused; }
+html[dir="rtl"] .marquee-track { animation-name: marquee-rtl; }
+@keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-100%); } }
+@keyframes marquee-rtl { from { transform: translateX(0); } to { transform: translateX(100%); } }
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track { animation: none; }
+  .marquee { width: auto; flex-wrap: wrap; justify-content: center; }
+  .marquee-track[aria-hidden="true"] { display: none; }
+}
+
+/* ═════════════════════════ Effects (2026 refresh) ═════════════════════════
+   All motion animates transform/opacity only. Heavy effects are desktop + fine-pointer only,
+   and everything is off for prefers-reduced-motion (see the global rule in Base). */
+
+/* Gradient text — theme-aware on light/dark pages; `-on-dark` for always-dark sections. */
+@utility text-gradient {
+  background-image: linear-gradient(100deg, #7a4f17 0%, #a86f1f 50%, #7a4f17 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+html.dark .text-gradient { background-image: linear-gradient(100deg, #f3d9a8, #e8b05a 50%, #f3d9a8); }
+@utility text-gradient-on-dark {
+  background-image: linear-gradient(100deg, #f0b65a 0%, #f6d79c 45%, #e3a03c 100%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: gradient-pan 8s ease-in-out infinite alternate;
+}
+@keyframes gradient-pan { from { background-position: 0% 50%; } to { background-position: 100% 50%; } }
+
+/* Shine sweep across buttons on hover */
+@utility shine {
+  position: relative; overflow: hidden; isolation: isolate;
+  &::after {
+    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / 0.35) 50%, transparent 70%);
+    transform: translateX(-120%);
+  }
+  &:hover::after { transform: translateX(120%); transition: transform 0.8s var(--ease-luxe); }
+}
+
+/* Aurora — slow-moving gradient mesh for dark heroes/banners. Two layers, transform-only animation. */
+@utility aurora {
+  position: absolute; inset: 0; overflow: hidden; pointer-events: none;
+  &::before, &::after { content: ""; position: absolute; inset: -30%; will-change: transform; }
+  &::before {
+    background:
+      radial-gradient(30% 35% at 30% 35%, rgb(227 160 60 / 0.55), transparent 70%),
+      radial-gradient(25% 30% at 70% 30%, rgb(201 140 70 / 0.38), transparent 70%);
+    animation: aurora-a 18s ease-in-out infinite alternate;
+  }
+  &::after {
+    background:
+      radial-gradient(28% 32% at 60% 70%, rgb(181 86 47 / 0.30), transparent 70%),
+      radial-gradient(22% 26% at 25% 75%, rgb(120 80 40 / 0.40), transparent 70%);
+    animation: aurora-b 22s ease-in-out infinite alternate;
+  }
+}
+@keyframes aurora-a { from { transform: translate3d(-4%, -2%, 0) rotate(0deg) scale(1); } to { transform: translate3d(5%, 4%, 0) rotate(12deg) scale(1.12); } }
+@keyframes aurora-b { from { transform: translate3d(4%, 3%, 0) rotate(0deg) scale(1.1); } to { transform: translate3d(-5%, -4%, 0) rotate(-10deg) scale(0.95); } }
+
+/* Dot grid with a radial fade */
+@utility bg-dots {
+  background-image: radial-gradient(rgb(255 255 255 / 0.14) 1px, transparent 1px);
+  background-size: 22px 22px;
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, #000 30%, transparent 75%);
+}
+@utility bg-dots-ink {
+  background-image: radial-gradient(color-mix(in srgb, var(--color-ink) 14%, transparent) 1px, transparent 1px);
+  background-size: 22px 22px;
+  mask-image: radial-gradient(ellipse 70% 70% at 50% 30%, #000 25%, transparent 75%);
+}
+
+/* Film grain overlay (tiny inline SVG noise) */
+@utility grain {
+  &::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0.07; mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+}
+
+/* Spotlight that follows the pointer (vars set by <Effects/>, fine pointers only) */
+@utility spotlight {
+  position: relative; isolation: isolate;
+  &::before {
+    content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; opacity: 0;
+    background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgb(227 160 60 / 0.16), transparent 45%);
+    transition: opacity var(--duration-base);
+  }
+  &:hover::before { opacity: 1; }
+}
+html.dark .spotlight::before, .spotlight-dark::before { background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgb(232 176 90 / 0.22), transparent 45%) !important; }
+
+/* Card lift + glow border on hover */
+@utility lift {
+  transition: transform var(--duration-base) var(--ease-luxe), box-shadow var(--duration-base) var(--ease-luxe), border-color var(--duration-base);
+  &:hover { transform: translateY(-4px); box-shadow: var(--shadow-glow); border-color: rgb(232 176 90 / 0.55); }
+}
+/* 3D tilt — rotate vars set by <Effects/> on desktop */
+@utility tilt {
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(var(--ty, 0));
+  transition: transform 0.25s var(--ease-luxe);
+}
+
+/* Animated gradient border (featured cards) */
+@property --angle { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
+@utility border-gradient {
+  border: 1.5px solid transparent;
+  background:
+    linear-gradient(var(--color-surface), var(--color-surface)) padding-box,
+    conic-gradient(from var(--angle), #e3a03c, #f3cf8e, #c2643a, #e3a03c) border-box;
+  animation: spin-angle 6s linear infinite;
+}
+@keyframes spin-angle { to { --angle: 360deg; } }
+
+/* Animated underline for text links */
+@utility link-underline {
+  background-image: linear-gradient(90deg, var(--color-primary), var(--color-glow));
+  background-size: 0% 2px; background-repeat: no-repeat; background-position: 0 100%;
+  transition: background-size var(--duration-base) var(--ease-luxe);
+  &:hover, &:focus-visible { background-size: 100% 2px; }
+}
+html[dir="rtl"] .link-underline { background-position: 100% 100%; }
+
+/* Shimmer skeleton for loading states */
+@utility skeleton {
+  position: relative; overflow: hidden; background: var(--color-sand); border-radius: var(--radius-sm);
+  &::after {
+    content: ""; position: absolute; inset: 0; transform: translateX(-100%);
+    background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--color-surface) 70%, transparent), transparent);
+    animation: shimmer 1.4s infinite;
+  }
+}
+@keyframes shimmer { to { transform: translateX(100%); } }
+
+/* Scroll reveal: <Reveal> toggles .is-in. Children of .reveal-stagger enter one after another. */
+.reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.9s var(--ease-luxe), transform 0.9s var(--ease-luxe); }
+.reveal.is-in { opacity: 1; transform: none; }
+.reveal-stagger > * { opacity: 0; transform: translateY(20px); transition: opacity 0.8s var(--ease-luxe), transform 0.8s var(--ease-luxe); }
+.reveal-stagger.is-in > * { opacity: 1; transform: none; }
+.reveal-stagger.is-in > :nth-child(2) { transition-delay: calc(var(--stagger) * 1); }
+.reveal-stagger.is-in > :nth-child(3) { transition-delay: calc(var(--stagger) * 2); }
+.reveal-stagger.is-in > :nth-child(4) { transition-delay: calc(var(--stagger) * 3); }
+.reveal-stagger.is-in > :nth-child(5) { transition-delay: calc(var(--stagger) * 4); }
+.reveal-stagger.is-in > :nth-child(6) { transition-delay: calc(var(--stagger) * 5); }
+.reveal-stagger.is-in > :nth-child(n+7) { transition-delay: calc(var(--stagger) * 6); }
+/* Without JS nothing is hidden. */
+html:not(.js) .reveal, html:not(.js) .reveal-stagger > * { opacity: 1; transform: none; }
+
+/* Hero entrance: words rise one by one (delay set inline via --d) */
+.word-rise { display: inline-block; animation: rise 0.9s var(--ease-luxe) both; animation-delay: var(--d, 0ms); }
+
+/* Page transition: each route's content fades up (app/[locale]/template.tsx) */
+.page-enter { animation: page-in 0.55s var(--ease-luxe) both; }
+@keyframes page-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+/* Mobile menu: links slide in one after another */
+.menu-stagger > * { animation: rise 0.6s var(--ease-luxe) both; }
+.menu-stagger > :nth-child(1) { animation-delay: 60ms; } .menu-stagger > :nth-child(2) { animation-delay: 110ms; }
+.menu-stagger > :nth-child(3) { animation-delay: 160ms; } .menu-stagger > :nth-child(4) { animation-delay: 210ms; }
+.menu-stagger > :nth-child(5) { animation-delay: 260ms; } .menu-stagger > :nth-child(6) { animation-delay: 310ms; }
+.menu-stagger > :nth-child(n+7) { animation-delay: 360ms; }
+
+/* Scroll-linked parallax (CSS scroll timelines; desktop only; static where unsupported) */
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .parallax { animation: parallax linear both; animation-timeline: view(); animation-range: cover; }
+    .parallax-slow { animation: parallax-slow linear both; animation-timeline: view(); animation-range: cover; }
+  }
+}
+@keyframes parallax { from { transform: translateY(-7%); } to { transform: translateY(7%); } }
+@keyframes parallax-slow { from { transform: translateY(5%); } to { transform: translateY(-5%); } }
+
+/* Hero "lit room": darkness everywhere except a warm pool of light at the pointer (static spot on touch). */
+.room-light {
+  background: radial-gradient(560px circle at var(--mx, 32%) var(--my, 28%), rgb(255 196 120 / 0.08), rgb(21 17 13 / 0.5) 42%, rgb(21 17 13 / 0.84) 78%);
+}
+html[lang="ar"] .accent-word, html[lang="ar"] .accent-word-ink { font-style: normal; }
+
+/* Header hides on scroll down, returns on scroll up */
+.site-header { transition: transform 0.35s var(--ease-luxe), background-color 0.3s, box-shadow 0.3s; }
+.site-header[data-hidden="true"] { transform: translateY(-100%); }
+
+/* No transitions for the one frame where the theme switches */
+html.theme-switching *, html.theme-switching *::before, html.theme-switching *::after { transition: none !important; }
+
+/* Reduced motion: no ambient animation at all */
+@media (prefers-reduced-motion: reduce) {
+  .aurora::before, .aurora::after, .text-gradient-on-dark, .border-gradient, .skeleton::after { animation: none !important; }
+  .reveal, .reveal-stagger > *, .word-rise, .page-enter, .menu-stagger > * { opacity: 1 !important; transform: none !important; animation: none !important; }
+  .tilt { transform: none !important; }
+}
+/* Touch / small screens: no tilt or hover lift jumps */
+@media (hover: none), (max-width: 767px) {
+  .tilt { transform: none !important; }
+  .lift:hover { transform: none; }
+}
+
+/* Animated FAQ accordion (progressive enhancement: browsers with ::details-content) */
+:root { interpolate-size: allow-keywords; }
+.faq::details-content { block-size: 0; overflow-y: clip; transition: block-size 0.4s var(--ease-luxe), content-visibility 0.4s allow-discrete; }
+.faq[open]::details-content { block-size: auto; }
+
+/* Hero dimmer: --dim (0.2–1) on the hero section brightens the room (see HeroDimmer.tsx) */
+.room-light { opacity: calc(1 - (var(--dim, 0.85) - 0.2) * 0.85); transition: opacity 0.25s; }
+.dimmer { appearance: none; height: 4px; border-radius: 99px; background: linear-gradient(90deg, var(--color-primary) var(--fill, 65%), rgb(255 255 255 / 0.18) var(--fill, 65%)); cursor: pointer; }
+html[dir="rtl"] .dimmer { background: linear-gradient(270deg, var(--color-primary) var(--fill, 65%), rgb(255 255 255 / 0.18) var(--fill, 65%)); }
+.dimmer::-webkit-slider-thumb { appearance: none; width: 20px; height: 20px; border-radius: 50%; background: #fff7ea; border: 4px solid var(--color-primary); box-shadow: 0 0 0 6px rgb(233 162 59 / 0.25), 0 0 18px rgb(233 162 59 / 0.8); }
+.dimmer::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: #fff7ea; border: 4px solid var(--color-primary); box-shadow: 0 0 18px rgb(233 162 59 / 0.8); }
+.dimmer:focus-visible { outline-offset: 6px; }
+
+/* Featured "paper" cards sit slightly askew and straighten on hover/focus (not with reduced motion) */
+@media (prefers-reduced-motion: no-preference) and (min-width: 640px) {
+  .askew > * { transition: transform 0.5s var(--ease-luxe); }
+  .askew > :nth-child(4n+1) { transform: rotate(-1.5deg); }
+  .askew > :nth-child(4n+2) { transform: rotate(1deg) translateY(6px); }
+  .askew > :nth-child(4n+3) { transform: rotate(-0.75deg); }
+  .askew > :nth-child(4n+4) { transform: rotate(1.5deg) translateY(4px); }
+  .askew > :hover, .askew > :focus-within { transform: none; }
+}
