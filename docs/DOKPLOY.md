@@ -106,6 +106,21 @@ Never run database migrations from the dashboard. The website runs them when it 
 
 If changes appear only after about 5 minutes, the refresh call is failing. Check that `WEBSITE_URL` and `DASHBOARD_REVALIDATE_SECRET` match in both apps.
 
+## If dashboard sign-in fails
+
+Open `https://admin.yourdomain.com/api/health`. It checks the setup and shows no secrets:
+
+| It shows | Fix |
+|---|---|
+| `"database":"not-configured"` | Add `DATABASE_URL` to the dashboard's Environment, then Deploy again. |
+| `"database":"unreachable"` | `DATABASE_URL` is wrong, or the database is stopped. Copy the **Internal Connection URL** from the Dokploy PostgreSQL service (the same value as the website). |
+| `"database":"no-tables"` | The database is empty. Deploy the **website** first (it creates the tables on start), with the same `DATABASE_URL`. |
+| `"staffAccount":false` | No admin yet. In the website's terminal: `npm run admin:create -- --email you@yourdomain.com --role ADMIN`. |
+| `"websiteUrl":false` / `"revalidateSecret":false` | Set `WEBSITE_URL` and the same `DASHBOARD_REVALIDATE_SECRET` (24+ characters) as the website. |
+
+The sign-in form also says which of these is wrong, and full details are in Dokploy → dashboard → **Logs**.
+After changing Environment values, press **Deploy** again so the app restarts with them.
+
 ## Updating later
 
 Push to `main` on GitHub, then press **Deploy** in Dokploy (or turn on **Autodeploy**). Each app deploys on its own.
