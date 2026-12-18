@@ -206,7 +206,8 @@ export const getCategoryTree = cache(async (locale: Locale): Promise<CategoryNod
     for (const r of rows) {
       const node = map.get(r.id)!;
       if (r.parentId && map.has(r.parentId)) map.get(r.parentId)!.children.push(node);
-      else roots.push(node);
+      // A subcategory whose main category is hidden is hidden with it (it must not become a main category).
+      else if (!r.parentId) roots.push(node);
     }
     return roots;
   } catch {

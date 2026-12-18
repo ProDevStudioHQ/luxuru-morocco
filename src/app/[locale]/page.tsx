@@ -5,7 +5,7 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import { isLocale, lp, fmt, type Locale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n";
-import { getSetting, tr } from "@/lib/services/settings";
+import { getSetting, tr, type HomeSection } from "@/lib/services/settings";
 import { categoryProductCounts, getCategoryTree, homeShelves, latestReviews, listProducts, productsBySlugs, type ProductCard } from "@/lib/services/catalog";
 import { alternates } from "@/lib/seo";
 import { Icon, type IconName } from "@/components/ui/Icon";
@@ -71,6 +71,9 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
     shelves.limited.length ? { key: "limited", label: d.home.limited, products: shelves.limited } : null,
   ].filter(Boolean) as { key: string; label: string; products: ProductCard[] }[];
   const h = home.hero;
+  // Blocks switched off in the dashboard (Home page → Sections).
+  const off = new Set(home.hiddenSections);
+  const show = (k: HomeSection) => !off.has(k);
   const tree = await getCategoryTree(locale).catch(() => []);
   const rooms = tree;
   const counts = await categoryProductCounts();
@@ -119,8 +122,8 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       </section>
 
       {/* About the company — admin-editable story (Homepage → Craft) + the four "why" points (Homepage → Why) */}
-      <section className="container-lm pt-16 sm:pt-24" aria-labelledby="craft-title">
-        <div className="bg-night-glow relative isolate overflow-hidden rounded-[32px] text-white">
+      {(show("craft") || show("why")) && <section className="container-lm pt-16 sm:pt-24" aria-label={show("craft") ? undefined : d.home.aboutEyebrow} aria-labelledby={show("craft") ? "craft-title" : undefined}>
+        {show("craft") && <div className="bg-night-glow relative isolate overflow-hidden rounded-[32px] text-white">
         <div className="aurora opacity-60" aria-hidden />
         <div className="grid items-center gap-10 p-4 pb-10 sm:p-6 sm:pb-12 lg:grid-cols-2 lg:gap-16 lg:pb-6">
           <Reveal>
@@ -144,8 +147,8 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             <Link href={lp(locale, "/about")} className="btn-solid-light mt-8">{d.home.heroCtaSecondary}<Icon name="arrowRight" size={16} className="flip-rtl" /></Link>
           </Reveal>
         </div>
-        </div>
-        {home.why.length > 0 && (
+        </div>}
+        {show("why") && home.why.length > 0 && (
           <Reveal as="ul" stagger className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {home.why.slice(0, 4).map((w, i) => (
               <li key={i} className="spotlight lift rounded-[24px] border border-line bg-surface p-5 sm:p-6">
@@ -156,10 +159,10 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             ))}
           </Reveal>
         )}
-      </section>
+      </section>}
 
       {/* How we work — sticky intro, steps scroll past */}
-      <section className="container-lm pt-20 sm:pt-28" aria-labelledby="how-title">
+      {show("how") && <section className="container-lm pt-20 sm:pt-28" aria-labelledby="how-title">
         <div className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
           <div className="lg:sticky lg:top-40 lg:self-start">
             <p className="eyebrow">{d.home.howEyebrow}</p>
@@ -186,10 +189,10 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             ))}
           </ol>
         </div>
-      </section>
+      </section>}
 
       {/* Shop by room — every published top-level category, live product counts */}
-      {rooms.length > 0 && (
+      {show("rooms") && rooms.length > 0 && (
         <section className="container-lm pt-20 sm:pt-28" aria-labelledby="rooms-title">
           <Reveal className="mb-8 flex flex-wrap items-end justify-between gap-4 sm:mb-10">
             <div>
@@ -203,7 +206,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       )}
 
       {/* E — Featured products */}
-      {tabs.length > 0 && (
+      {show("featured") && tabs.length > 0 && (
         <section className="container-lm pt-20 sm:pt-28" aria-labelledby="featured-title">
           <div className="mb-6 flex items-end justify-between gap-4">
             <div>
@@ -218,7 +221,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       )}
 
       {/* Product rows — one per category that has products */}
-      {rails.map(({ cat, items, total }, i) => (
+      {show("rails") && rails.map(({ cat, items, total }, i) => (
         <section key={cat.slug} className={`container-lm ${i === 0 ? "pt-20 sm:pt-28" : "pt-14 sm:pt-20"}`} aria-labelledby={`rail-${cat.slug}`}>
           <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
             <div className="flex items-center gap-4">
@@ -251,7 +254,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       )}
 
       {/* B2C / B2B — two ways to buy */}
-      <section className="container-lm pt-20 sm:pt-28" aria-label={`${d.trade.forHome} · ${d.trade.forPros}`}>
+      {show("trade") && <section className="container-lm pt-20 sm:pt-28" aria-label={`${d.trade.forHome} · ${d.trade.forPros}`}>
         <Reveal stagger as="ul" className="grid gap-4 md:grid-cols-2">
           <li>
             <Link href={lp(locale, "/categories")} className="group lift flex h-full flex-col rounded-[28px] border border-line bg-surface p-7 sm:p-9">
@@ -272,10 +275,10 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             </Link>
           </li>
         </Reveal>
-      </section>
+      </section>}
 
       {/* Testimonials — real approved reviews only; hidden until there are at least three */}
-      {reviews.length >= 3 && (
+      {show("reviews") && reviews.length >= 3 && (
         <section className="pt-20 sm:pt-28" aria-labelledby="reviews-title">
           <Reveal className="container-lm mb-8 max-w-2xl">
             <p className="eyebrow">{d.home.reviewsEyebrow}</p>
@@ -305,7 +308,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       )}
 
       {/* FAQ — answers before purchase */}
-      <section className="container-lm pt-20 sm:pt-28" aria-labelledby="faq-title">
+      {show("faq") && <section className="container-lm pt-20 sm:pt-28" aria-labelledby="faq-title">
         <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
           <div className="lg:sticky lg:top-40 lg:self-start">
             <p className="eyebrow">{d.home.faqEyebrow}</p>
@@ -333,10 +336,10 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             ))}
           </div>
         </div>
-      </section>
+      </section>}
 
       {/* I — Social gallery */}
-      {home.social.length > 0 && (
+      {show("social") && home.social.length > 0 && (
         <section className="container-lm py-16 sm:py-24" aria-labelledby="social-title">
           <div className="mb-6 flex items-end justify-between gap-4">
             <h2 id="social-title" className="h2">{d.home.socialTitle}</h2>
@@ -357,7 +360,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       )}
 
       {/* Final call to action (newsletter signup lives in the footer) */}
-      <section className="container-lm pb-16 sm:pb-24" aria-labelledby="cta-title">
+      {show("cta") ? <section className={`container-lm pb-16 sm:pb-24 ${show("social") && home.social.length > 0 ? "" : "pt-20 sm:pt-28"}`} aria-labelledby="cta-title">
         <div className="bg-night-glow grain relative isolate overflow-hidden rounded-[36px] px-6 py-16 text-center text-white sm:px-12 sm:py-24">
           <div className="pointer-events-none absolute left-1/2 top-0 -z-10 size-[36rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/25 blur-3xl" aria-hidden />
           <p className="eyebrow text-glow">{d.home.ctaEyebrow}</p>
@@ -368,7 +371,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             <Link href={lp(locale, "/contact")} className="btn-light"><Icon name="mail" size={16} />{d.home.ctaTalk}</Link>
           </div>
         </div>
-      </section>
+      </section> : <div className="pb-16 sm:pb-24" aria-hidden />}
     </>
   );
 }

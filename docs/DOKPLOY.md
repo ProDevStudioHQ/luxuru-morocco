@@ -3,8 +3,8 @@
 Two separate apps, one database:
 
 ```
-  yourdomain.com ─────────▶ Website app    (repo luxuru-morocco,            port 3000) ─┐
-  admin.yourdomain.com ───▶ Dashboard app  (repo luxuru-morocco-dashboiard, port 3001) ─┤
+  prestigemajesticdesign.com ───────▶ Website app    (repo luxuru-morocco,            port 3000) ─┐
+  admin.prestigemajesticdesign.com ─▶ Dashboard app  (repo luxuru-morocco-dashboiard, port 3001) ─┤
                                                                                         ├──▶ PostgreSQL (one database)
                                      shared Docker volume "luxury-uploads" (/app/uploads)┘     product photos
 ```
@@ -13,7 +13,7 @@ Two separate apps, one database:
 * The **dashboard** edits the same database and tells the website to refresh after every save.
 * Photos uploaded in either app go to one shared folder, so both see them.
 
-Examples below use `yourdomain.com` and `admin.yourdomain.com`. Use your real domains.
+Examples below use the live domains, `prestigemajesticdesign.com` and `admin.prestigemajesticdesign.com`. Both apps use them by default in production.
 
 ---
 
@@ -45,20 +45,19 @@ The dashboard can also use a completely different domain. Point that one at the 
    ```env
    DATABASE_URL=<Internal Connection URL from step 2>
    AUTH_SECRET=<48 random characters>
-   NEXT_PUBLIC_SITE_URL=https://yourdomain.com
+   NEXT_PUBLIC_SITE_URL=https://prestigemajesticdesign.com
    BASE_CURRENCY=EUR
    CRON_SECRET=<random>
-   DASHBOARD_REVALIDATE_SECRET=<random, 24+ characters: the SAME value goes in the dashboard>
    STORAGE_DRIVER=local
    LOCAL_UPLOAD_DIR=/app/uploads
    CURRENCY_PROVIDER=ecb
    ```
 
    Make random values with: `node -e "console.log(require('crypto').randomBytes(36).toString('base64url'))"`
-5. **Build-time arguments:** add `NEXT_PUBLIC_SITE_URL=https://yourdomain.com`. It is baked into the site when it is built.
+5. **Build-time arguments:** add `NEXT_PUBLIC_SITE_URL=https://prestigemajesticdesign.com`. It is baked into the site when it is built.
 6. **Advanced → Volumes → Add Volume → Volume mount:** volume name `luxury-uploads`, mount path `/app/uploads`.
-7. **Domains → Add domain:** host `yourdomain.com`, container port `3000`, HTTPS on, certificate `Let's Encrypt`. Add `www.yourdomain.com` too if you want it.
-8. **Deploy.** On start the app runs the database migrations automatically, which creates all tables.
+7. **Domains → Add domain:** host `prestigemajesticdesign.com`, container port `3000`, HTTPS on, certificate `Let's Encrypt`. Add `www.prestigemajesticdesign.com` too if you want it.
+8. **Deploy.** On start the app runs the database migrations automatically, which creates all tables, then adds the About page, policy templates and currencies if there are none.
 
 ### First start only: categories and admin account
 
@@ -66,7 +65,7 @@ Open the website app → **Docker Terminal**, then run:
 
 ```bash
 npm run db:seed:categories
-npm run admin:create -- --email you@yourdomain.com --role ADMIN
+npm run admin:create -- --email you@example.com --role ADMIN
 ```
 
 The first command adds the same categories and subcategories as on your computer. The second asks for a password; this account signs in to both `/admin` and the dashboard.
@@ -86,37 +85,36 @@ The design (colours, top bar, menu) needs no setup: it uses the website's built-
 
    ```env
    DATABASE_URL=<the same Internal Connection URL>
-   WEBSITE_URL=https://yourdomain.com
-   DASHBOARD_REVALIDATE_SECRET=<the same value as the website>
+   WEBSITE_URL=https://prestigemajesticdesign.com
    BASE_CURRENCY=EUR
    STORAGE_DRIVER=local
    LOCAL_UPLOAD_DIR=/app/uploads
    ```
 5. **Volumes:** the same volume mount, `luxury-uploads` → `/app/uploads`.
-6. **Domains:** host `admin.yourdomain.com`, container port `3001`, HTTPS on, `Let's Encrypt`.
-7. **Deploy**, then open `https://admin.yourdomain.com` and sign in with the account from step 3.
+6. **Domains:** host `admin.prestigemajesticdesign.com`, container port `3001`, HTTPS on, `Let's Encrypt`.
+7. **Deploy**, then open `https://admin.prestigemajesticdesign.com` and sign in with the account from step 3.
 
 Never run database migrations from the dashboard. The website runs them when it starts.
 
 ## 5. Check it works together
 
-1. In the dashboard, change the top bar message, then **Save**. Reload `https://yourdomain.com`: the new message is there.
+1. In the dashboard, change the top bar message, then **Save**. Reload `https://prestigemajesticdesign.com`: the new message is there.
 2. Upload a photo to a product in the dashboard. It appears on the product page of the website.
 3. Change it back, or use **Reset to original** on the Colours page.
 
-If changes appear only after about 5 minutes, the refresh call is failing. Check that `WEBSITE_URL` and `DASHBOARD_REVALIDATE_SECRET` match in both apps.
+If changes appear only after about 5 minutes, the refresh call is failing. Open the dashboard's `/api/health` (below). The two apps share a secret through the database by themselves; `DASHBOARD_REVALIDATE_SECRET` is optional, and if you set it, it must be the same in both apps.
 
 ## If dashboard sign-in fails
 
-Open `https://admin.yourdomain.com/api/health`. It checks the setup and shows no secrets:
+Open `https://admin.prestigemajesticdesign.com/api/health`. It checks the setup and shows no secrets:
 
 | It shows | Fix |
 |---|---|
 | `"database":"not-configured"` | Add `DATABASE_URL` to the dashboard's Environment, then Deploy again. |
 | `"database":"unreachable"` | `DATABASE_URL` is wrong, or the database is stopped. Copy the **Internal Connection URL** from the Dokploy PostgreSQL service (the same value as the website). |
 | `"database":"no-tables"` | The database is empty. Deploy the **website** first (it creates the tables on start), with the same `DATABASE_URL`. |
-| `"staffAccount":false` | No admin yet. In the website's terminal: `npm run admin:create -- --email you@yourdomain.com --role ADMIN`. |
-| `"websiteUrl":false` / `"revalidateSecret":false` | Set `WEBSITE_URL` and the same `DASHBOARD_REVALIDATE_SECRET` (24+ characters) as the website. |
+| `"staffAccount":false` | No admin yet. In the website's terminal: `npm run admin:create -- --email you@example.com --role ADMIN`. |
+| `"website":"not-answering"` | The website is stopped, or `WEBSITE_URL` in the dashboard is wrong. |
 
 The sign-in form also says which of these is wrong, and full details are in Dokploy → dashboard → **Logs**.
 After changing Environment values, press **Deploy** again so the app restarts with them.

@@ -67,6 +67,7 @@ export async function saveHomepage(fd: FormData) {
     const cur = await getSetting("homepage");
     const n = (k: string) => int(fd, k, { min: 0, max: 12 }) ?? 0;
     const next: HomepageSettings = {
+      hiddenSections: cur.hiddenSections,
       hero: {
         imageUrl: await img(fd, "hero.imageUrl"), imageAlt: loc3(fd, "hero.imageAlt"), eyebrow: loc3(fd, "hero.eyebrow"), title: loc3(fd, "hero.title"), subtitle: loc3(fd, "hero.subtitle"),
         secondary: loc3(fd, "hero.secondary"), primaryHref: str(fd, "hero.primaryHref"), secondaryHref: str(fd, "hero.secondaryHref"), primaryLabel: loc3(fd, "hero.primaryLabel"), secondaryLabel: loc3(fd, "hero.secondaryLabel"),

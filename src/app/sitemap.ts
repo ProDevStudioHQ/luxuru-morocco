@@ -19,7 +19,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const [products, categories, collections, pages] = await Promise.all([
       // Demo products are noindexed, so they are not listed.
       db.product.findMany({ where: { status: "PUBLISHED", isDemo: false }, select: { slug: true, updatedAt: true } }),
-      db.category.findMany({ where: { isPublished: true }, select: { slug: true, updatedAt: true } }),
+      db.category.findMany({ where: { isPublished: true, OR: [{ parentId: null }, { parent: { isPublished: true } }] }, select: { slug: true, updatedAt: true } }),
       db.collection.findMany({ where: { isPublished: true }, select: { slug: true, updatedAt: true } }),
       db.contentPage.findMany({ where: { isPublished: true, locale: "en", slug: { not: "about" } }, select: { slug: true, updatedAt: true } }),
     ]);

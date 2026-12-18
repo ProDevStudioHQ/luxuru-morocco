@@ -6,6 +6,7 @@ import { getSetting, tr, whatsappNumber } from "@/lib/services/settings";
 import { alternates } from "@/lib/seo";
 import { ContactForm } from "@/components/layout/ContactForm";
 import { Icon } from "@/components/ui/Icon";
+import { socialLinks } from "@/lib/social";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -17,7 +18,8 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
   const { locale: raw } = await params;
   if (!isLocale(raw)) notFound();
   const locale = raw as Locale;
-  const [d, contact, brand, wa] = await Promise.all([getDictionary(locale), getSetting("contact"), getSetting("brand"), whatsappNumber()]);
+  const [d, contact, brand, wa, social] = await Promise.all([getDictionary(locale), getSetting("contact"), getSetting("brand"), whatsappNumber(), getSetting("social")]);
+  const socials = socialLinks(social);
   const hours = tr(contact.hours, locale);
   const address = contact.address || brand.address;
   return (
@@ -32,6 +34,11 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
           <div className="flex gap-4"><Icon name="clock" className="mt-0.5 shrink-0 text-accent" /><div><dt className="eyebrow">{d.contact.hours}</dt><dd className="mt-1 whitespace-pre-line">{hours || <span className="text-muted">{d.contact.notConfigured}</span>}</dd></div></div>
           {address && <div className="flex gap-4"><Icon name="pin" className="mt-0.5 shrink-0 text-accent" /><div><dt className="eyebrow">{d.contact.address}</dt><dd className="mt-1 whitespace-pre-line">{brand.legalName && <>{brand.legalName}<br /></>}{address}</dd></div></div>}
         </dl>
+        {socials.length > 0 && (
+          <ul className="mt-9 flex flex-wrap gap-2" aria-label={d.footer.social}>
+            {socials.map((s) => <li key={s.name}><a href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.label} className="btn-icon border border-line bg-surface hover:border-primary hover:text-primary-ink"><Icon name={s.name} size={18} /></a></li>)}
+          </ul>
+        )}
       </div>
       <div className="lg:col-span-7"><div className="card p-6 sm:p-10"><ContactForm /></div></div>
     </div>

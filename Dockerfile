@@ -11,7 +11,7 @@ RUN npm ci
 
 FROM deps AS build
 # NEXT_PUBLIC_* values are baked into the build: pass the public site address as a build argument.
-ARG NEXT_PUBLIC_SITE_URL
+ARG NEXT_PUBLIC_SITE_URL=https://prestigemajesticdesign.com
 ARG NEXT_PUBLIC_TURNSTILE_SITE_KEY
 ENV NEXT_PUBLIC_SITE_URL=$NEXT_PUBLIC_SITE_URL NEXT_PUBLIC_TURNSTILE_SITE_KEY=$NEXT_PUBLIC_TURNSTILE_SITE_KEY
 COPY . .
@@ -25,5 +25,5 @@ COPY --from=build --chown=node:node /app ./
 RUN mkdir -p /app/uploads && chown node:node /app/uploads
 USER node
 EXPOSE 3000
-# Applies pending database migrations, then starts the site.
-CMD ["sh", "-c", "npx prisma migrate deploy && npx next start -p 3000"]
+# Applies pending database migrations, adds the starting pages when there are none, then starts the site.
+CMD ["sh", "-c", "npx prisma migrate deploy && (npx tsx prisma/seed-essentials.ts || true) && npx next start -p 3000"]

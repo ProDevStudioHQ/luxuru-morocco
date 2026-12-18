@@ -12,6 +12,8 @@
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
     "db:seed": "tsx prisma/seed.ts",
+    "export:dashboard": "tsx scripts/export-dashboard-defaults.ts",
+    "db:seed:essentials": "tsx prisma/seed-essentials.ts",
     "db:seed:categories": "tsx prisma/seed-categories.ts",
     "admin:create": "tsx scripts/create-admin.ts"
   },

@@ -8,7 +8,8 @@ function read(name: string): string | undefined {
 }
 
 export const env = {
-  siteUrl: (read("NEXT_PUBLIC_SITE_URL") ?? "http://localhost:3000").replace(/\/$/, ""),
+  /** Public address. Production falls back to the live domain so links never point at localhost. */
+  siteUrl: (read("NEXT_PUBLIC_SITE_URL") ?? (process.env.NODE_ENV === "production" ? "https://prestigemajesticdesign.com" : "http://localhost:3000")).replace(/\/$/, ""),
   authSecret: read("AUTH_SECRET"),
   baseCurrency: (read("BASE_CURRENCY") ?? "EUR").toUpperCase(),
   /** Seeded demo products can be bought only in development, or when explicitly allowed (staging tests). */

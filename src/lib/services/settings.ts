@@ -26,13 +26,21 @@ export type AnnouncementSettings = {
   background: string; textColor: string;
   /** Desktop extras on the bar: help links (track order, contact, trade) and the language/currency pickers. */
   showLinks: boolean; showSwitchers: boolean;
+  /** Contact details (Settings "contact") and social icons (Settings "social") on the bar. */
+  showEmail: boolean; showPhone: boolean; showSocial: boolean;
 };
+/** Footer blocks that can be switched off, and an optional note above the legal bar. */
+export type FooterSettings = { showNewsletter: boolean; showTrade: boolean; showContact: boolean; showHelp: boolean; showSocial: boolean; showPayments: boolean; note: L };
+/** Homepage blocks that can be hidden (the hero always shows). */
+export const HOME_SECTIONS = ["craft", "why", "how", "rooms", "featured", "rails", "trade", "reviews", "faq", "social", "cta"] as const;
+export type HomeSection = (typeof HOME_SECTIONS)[number];
 /** Brand colours as #rrggbb; empty = design default. Applied as CSS variables on every page. */
 export type ThemeSettings = { primary: string; accent: string; night: string; background: string; surface: string; ink: string };
 /** Header menu: which top-level categories appear, extra links, and the Contact item. */
 export type NavigationSettings = { hiddenCategorySlugs: string[]; links: { label: L; href: string }[]; showContact: boolean; showShop: boolean };
 export type HomeCollectionCard = { categorySlug: string; title: L; description: L; imageUrl: string };
 export type HomepageSettings = {
+  hiddenSections: string[];
   hero: { imageUrl: string; imageAlt: L; eyebrow: L; title: L; subtitle: L; secondary: L; primaryHref: string; secondaryHref: string; primaryLabel: L; secondaryLabel: L };
   collections: HomeCollectionCard[];
   featuredProductSlugs: string[];
@@ -61,6 +69,7 @@ export type SettingsMap = {
   contact: ContactSettings;
   social: SocialSettings;
   announcement: AnnouncementSettings;
+  footer: FooterSettings;
   theme: ThemeSettings;
   navigation: NavigationSettings;
   homepage: HomepageSettings;
@@ -94,10 +103,13 @@ export const DEFAULT_SETTINGS: SettingsMap = {
     text: L3("Authentic Moroccan Craftsmanship — Shipping Worldwide", "Artisanat marocain authentique — Livraison dans le monde entier", "حِرفية مغربية أصيلة — شحن إلى جميع أنحاء العالم"),
     href: "",
     background: "", textColor: "", showLinks: true, showSwitchers: true,
+    showEmail: false, showPhone: false, showSocial: false,
   },
+  footer: { showNewsletter: true, showTrade: true, showContact: true, showHelp: true, showSocial: true, showPayments: true, note: L3("", "", "") },
   theme: { primary: "", accent: "", night: "", background: "", surface: "", ink: "" },
   navigation: { hiddenCategorySlugs: [], links: [], showContact: true, showShop: true },
   homepage: {
+    hiddenSections: [],
     hero: {
       imageUrl: "/images/hero-office-mosaic-desk.jpg",
       imageAlt: L3(

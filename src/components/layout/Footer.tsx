@@ -7,6 +7,7 @@ import type { Dictionary } from "@/lib/i18n";
 import { getSetting, tr, whatsappNumber } from "@/lib/services/settings";
 import { activeProviders } from "@/lib/services/payments";
 import type { CategoryNode } from "@/lib/services/catalog";
+import { socialLinks } from "@/lib/social";
 
 /**
  * Footer: a row of cards (newsletter · trade program · contact · help), then brand + link columns, then the legal bar,
@@ -17,12 +18,11 @@ import type { CategoryNode } from "@/lib/services/catalog";
 const titleCase = (s: string) => s.toLowerCase().replace(/(^|\s)(\p{L})/gu, (_, sp: string, c: string) => sp + c.toUpperCase());
 
 export async function Footer({ locale, dict, categories, currencies }: { locale: Locale; dict: Dictionary; categories: CategoryNode[]; currencies: { code: string; name: string }[] }) {
-  const [brand, social, contact, wa] = await Promise.all([getSetting("brand"), getSetting("social"), getSetting("contact"), whatsappNumber()]);
+  const [brand, social, contact, wa, footer] = await Promise.all([getSetting("brand"), getSetting("social"), getSetting("contact"), whatsappNumber(), getSetting("footer")]);
   const f = dict.footer;
-  const payments = activeProviders().map((p) => p.label);
-  const socials: { name: IconName; href: string; label: string }[] = (
-    [["instagram", social.instagram, "Instagram"], ["facebook", social.facebook, "Facebook"], ["pinterest", social.pinterest, "Pinterest"]] as [IconName, string, string][]
-  ).filter(([, href]) => !!href).map(([name, href, label]) => ({ name, href, label }));
+  const payments = footer.showPayments ? activeProviders().map((p) => p.label) : [];
+  const socials = footer.showSocial ? socialLinks(social) : [];
+  const note = tr(footer.note, locale);
   const card = "relative overflow-hidden rounded-[26px] border border-white/10 bg-white/[0.04] p-6 backdrop-blur-sm";
   const iconChip = "flex size-11 items-center justify-center rounded-2xl";
   const link = "transition-colors hover:text-white";
@@ -30,30 +30,33 @@ export async function Footer({ locale, dict, categories, currencies }: { locale:
     ["/track-order", f.trackOrder, "truck"], ["/pages/shipping", f.shipping, "globe"], ["/pages/returns", f.returns, "package"], ["/pages/customs", f.customs, "shield"],
   ];
 
+  const allCards = footer.showNewsletter && footer.showTrade && footer.showContact;
+
   return (
     <footer className="bg-night relative isolate mt-auto overflow-hidden text-white">
       <div className="bg-night-glow absolute inset-0 -z-10 opacity-80" aria-hidden />
       <div className="grain absolute inset-0 -z-10" aria-hidden />
 
-      {/* Cards */}
-      <div className="container-lm grid gap-4 pt-16 sm:grid-cols-2 lg:grid-cols-12">
-        <section className={`${card} sm:col-span-2 lg:col-span-5`} aria-labelledby="ft-news">
+      {/* Cards — each can be switched off in the dashboard (Settings "footer") */}
+      {(footer.showNewsletter || footer.showTrade || footer.showContact) && (
+      <div className={`container-lm grid gap-4 pt-16 sm:grid-cols-2 ${allCards ? "lg:grid-cols-12" : "lg:auto-cols-fr lg:grid-flow-col lg:grid-cols-none"}`}>
+        {footer.showNewsletter && <section className={`${card} sm:col-span-2 ${allCards ? "lg:col-span-5" : "lg:col-span-1"}`} aria-labelledby="ft-news">
           <div className="pointer-events-none absolute -end-16 -top-16 size-56 rounded-full bg-primary/25 blur-3xl" aria-hidden />
           <span className={`${iconChip} bg-primary text-on-primary`}><Icon name="mail" size={20} /></span>
           <h2 id="ft-news" className="mt-5 font-serif text-2xl leading-snug sm:text-[1.75rem]">{dict.home.newsletterTitle}</h2>
           <p className="mt-1.5 text-sm text-white/60">{f.newsletterBody}</p>
           <div className="mt-5 max-w-md"><NewsletterForm tone="light" /></div>
-        </section>
+        </section>}
 
-        <Link href={lp(locale, "/trade")} className={`${card} group flex flex-col transition-colors hover:border-glow/50 lg:col-span-3`}>
+        {footer.showTrade && <Link href={lp(locale, "/trade")} className={`${card} group flex flex-col transition-colors hover:border-glow/50 ${allCards ? "lg:col-span-3" : ""}`}>
           <span className={`${iconChip} bg-white/10 text-glow`}><Icon name="briefcase" size={20} /></span>
           <p className="mt-5 font-mono text-[0.6875rem] uppercase tracking-[0.08em] text-glow">B2B</p>
           <h2 className="mt-1 font-serif text-xl leading-snug">{dict.trade.forPros}</h2>
           <p className="mt-1.5 text-sm text-white/60">{dict.trade.forProsBody}</p>
           <span className="mt-auto inline-flex items-center gap-2 pt-5 text-sm font-semibold text-glow">{dict.trade.formTitle}<Icon name="arrowRight" size={15} className="flip-rtl transition-transform group-hover:translate-x-1 rtl:group-hover:-translate-x-1" /></span>
-        </Link>
+        </Link>}
 
-        <section className={`${card} flex flex-col lg:col-span-4`} aria-labelledby="ft-contact">
+        {footer.showContact && <section className={`${card} flex flex-col ${allCards ? "lg:col-span-4" : ""}`} aria-labelledby="ft-contact">
           <span className={`${iconChip} bg-accent text-white`}><Icon name="phone" size={20} /></span>
           <h2 id="ft-contact" className="mt-5 font-serif text-xl">{dict.contact.title}</h2>
           <p className="mt-1.5 text-sm text-white/60">{f.contactBody}</p>
@@ -64,11 +67,12 @@ export async function Footer({ locale, dict, categories, currencies }: { locale:
             {tr(contact.hours, locale) && <li className="flex items-start gap-2.5"><Icon name="clock" size={15} className="mt-1 text-glow" /><span className="whitespace-pre-line text-white/60">{tr(contact.hours, locale)}</span></li>}
           </ul>
           <Link href={lp(locale, "/contact")} className="btn-light btn-sm mt-auto self-start">{f.faq}<Icon name="arrowRight" size={14} className="flip-rtl" /></Link>
-        </section>
+        </section>}
       </div>
+      )}
 
       {/* Help shortcuts */}
-      <nav aria-label={f.helpTitle} className="container-lm mt-4">
+      {footer.showHelp && <nav aria-label={f.helpTitle} className="container-lm mt-4">
         <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           {help.map(([href, label, icon]) => (
             <li key={href}>
@@ -79,7 +83,7 @@ export async function Footer({ locale, dict, categories, currencies }: { locale:
             </li>
           ))}
         </ul>
-      </nav>
+      </nav>}
 
       {/* Brand + links */}
       <div className="container-lm grid gap-10 pt-14 pb-10 sm:grid-cols-2 lg:grid-cols-12">
@@ -87,7 +91,7 @@ export async function Footer({ locale, dict, categories, currencies }: { locale:
           <p className="brandmark text-2xl" dir="ltr">{titleCase(brand.name)}</p>
           <p className="mt-4 max-w-sm text-sm leading-relaxed text-white/60">{tr(brand.description, locale)}</p>
           {socials.length > 0 && (
-            <ul className="mt-6 flex gap-2" aria-label={f.social}>
+            <ul className="mt-6 flex flex-wrap gap-2" aria-label={f.social}>
               {socials.map((s) => <li key={s.name}><a href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.label} className="btn-icon border border-white/15 bg-white/5 hover:border-glow hover:text-glow"><Icon name={s.name} size={18} /></a></li>)}
             </ul>
           )}
@@ -117,6 +121,8 @@ export async function Footer({ locale, dict, categories, currencies }: { locale:
           </ul>
         </nav>
       </div>
+
+      {note && <p className="container-lm whitespace-pre-line pb-8 text-center text-sm leading-relaxed text-white/60">{note}</p>}
 
       {/* Large faded wordmark */}
       <p className="brandmark pointer-events-none select-none overflow-hidden whitespace-nowrap text-center text-[clamp(3rem,12vw,11rem)] leading-[0.85] text-white/[0.06]" dir="ltr" aria-hidden>{titleCase(brand.name)}</p>
