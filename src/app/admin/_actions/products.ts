@@ -36,7 +36,7 @@ function productData(fd: FormData) {
     });
   }
   return {
-    slug: slug(fd, "slug", "t.en.name"), type, status,
+    slug: slug(fd, "slug", ["t.en.name", "t.fr.name"].find((k) => str(fd, k)) ?? "t.ar.name"), type, status,
     categoryId: optStr(fd, "categoryId", 40),
     basePrice, compareAtPrice: money(fd, "compareAtPrice"),
     isHandmade: bool(fd, "isHandmade"), isQuoteOnly: bool(fd, "isQuoteOnly"), quoteOptions,
@@ -69,7 +69,7 @@ export async function saveProduct(fd: FormData) {
   await run(`/admin/products/${id}`, async () => {
     const data = productData(fd);
     const tr = translations(fd);
-    if (!tr.some((t) => t.locale === "en")) throw new AdminInputError("English name is required.");
+    if (!tr.length) throw new AdminInputError("Write the product name in at least one language.");
     const collectionIds = fd.getAll("collections").map(String).filter(Boolean);
     await db.$transaction(async (tx) => {
       const existing = await tx.product.findUniqueOrThrow({ where: { id }, select: { publishedAt: true } });
@@ -93,7 +93,7 @@ export async function createProduct(fd: FormData) {
   await run("/admin/products/new", async () => {
     const data = productData(fd);
     const tr = translations(fd);
-    if (!tr.some((t) => t.locale === "en")) throw new AdminInputError("English name is required.");
+    if (!tr.length) throw new AdminInputError("Write the product name in at least one language.");
     const sku = (str(fd, "sku", 60) || `LM-${data.slug}`).toUpperCase();
     const p = await db.product.create({
       data: { ...data, publishedAt: data.status === "PUBLISHED" ? new Date() : null,

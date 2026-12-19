@@ -13,7 +13,7 @@ import { activeBlocks, pageOrder } from "@/lib/home-blocks";
 import { HomeBlock } from "@/components/home/HomeBlock";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { ProductTabs } from "@/components/home/ProductTabs";
-import { ProductGrid } from "@/components/catalog/ProductCard";
+import { ProductRail } from "@/components/home/ProductRail";
 import { CategoryBento } from "@/components/catalog/CategoryBento";
 import { HeroSlides } from "@/components/home/HeroSlides";
 import { Markdown } from "@/components/ui/Markdown";
@@ -264,7 +264,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             </div>
             <Link href={lp(locale, `/shop/${cat.slug}`)} className="btn-outline btn-sm">{d.nav.viewAll}<Icon name="arrowRight" size={15} className="flip-rtl" /></Link>
           </div>
-          <ProductGrid products={items} cols="lg:grid-cols-4" />
+          <ProductRail products={items} label={cat.name} />
         </section>
       )),
 

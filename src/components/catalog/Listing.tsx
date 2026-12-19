@@ -82,7 +82,7 @@ export async function Listing({ locale, query, title, description, imageUrl, cru
             <Suspense><SortSelect /></Suspense>
           </div>
           {result.items.length ? (
-            <ProductGrid products={result.items} priorityCount={imageUrl ? 0 : 3} cols="lg:grid-cols-3" />
+            <ProductGrid products={result.items} priorityCount={imageUrl ? 0 : 3} cols="" />
           ) : (
             filtered ? (
               <div className="py-24 text-center">

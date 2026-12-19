@@ -112,7 +112,7 @@ export async function HomeBlock({ block: b, locale, d, first }: { block: Block; 
           <div>{heading}{body && <p className="mt-2 max-w-2xl text-muted">{body}</p>}</div>
           <Link href={all} className="btn-outline btn-sm">{tr(b.button, locale) || d.nav.viewAll}<Icon name="arrowRight" size={15} className="flip-rtl" /></Link>
         </div>
-        <ProductGrid products={items} cols="lg:grid-cols-4" />
+        <ProductGrid products={items} />
       </section>
     );
   }

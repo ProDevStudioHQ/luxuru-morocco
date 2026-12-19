@@ -8,7 +8,7 @@ import { useShop } from "@/components/layout/ShopProvider";
 import { lp, fmt } from "@/lib/i18n/config";
 import type { ProductCard as Card } from "@/lib/services/catalog";
 
-export function ProductCard({ product: p, priority = false, sizes = "(min-width:1280px) 25vw, (min-width:768px) 33vw, 50vw" }: { product: Card; priority?: boolean; sizes?: string }) {
+export function ProductCard({ product: p, priority = false, sizes = "(min-width:1024px) 33vw, (min-width:640px) 50vw, 100vw" }: { product: Card; priority?: boolean; sizes?: string }) {
   const { dict, locale, price, add, wishlist, toggleWish } = useShop();
   const [adding, setAdding] = useState(false);
   const [added, setAdded] = useState(false);
@@ -93,9 +93,9 @@ export function ProductCard({ product: p, priority = false, sizes = "(min-width:
   );
 }
 
-export function ProductGrid({ products, priorityCount = 0, cols = "lg:grid-cols-3 xl:grid-cols-4" }: { products: Card[]; priorityCount?: number; cols?: string }) {
+export function ProductGrid({ products, priorityCount = 0, cols = "lg:grid-cols-3" }: { products: Card[]; priorityCount?: number; cols?: string }) {
   return (
-    <ul className={`grid grid-cols-2 gap-2.5 sm:gap-5 md:grid-cols-3 ${cols}`}>
+    <ul className={`grid gap-5 sm:grid-cols-2 ${cols}`}>
       {products.map((p, i) => <li key={p.id}><ProductCard product={p} priority={i < priorityCount} /></li>)}
     </ul>
   );

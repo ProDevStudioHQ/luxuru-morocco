@@ -31,7 +31,7 @@ export function ProductTabs({ tabs }: { tabs: { key: string; label: string; prod
         </div>
       )}
       <div id={`${id}-panel`} role="tabpanel" aria-labelledby={`${id}-tab-${current.key}`}>
-        <ProductGrid products={current.products.slice(0, 8)} cols="lg:grid-cols-3 xl:grid-cols-4 askew" />
+        <ProductGrid products={current.products.slice(0, 6)} cols="lg:grid-cols-3 askew" />
       </div>
     </div>
   );

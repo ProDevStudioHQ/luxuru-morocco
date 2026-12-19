@@ -213,7 +213,7 @@ export default async function ProductPage({ params }: P) {
         <section className="border-t border-line bg-surface py-20" aria-labelledby="related-title">
           <div className="container-lm">
             <h2 id="related-title" className="h3 mb-10">{d.product.related}</h2>
-            <ProductGrid products={related} cols="lg:grid-cols-4" />
+            <ProductGrid products={related} />
           </div>
         </section>
       )}

@@ -29,7 +29,7 @@ export default async function QuotesPage({ params }: { params: Promise<{ locale:
     where: { userId: user.id }, orderBy: { createdAt: "desc" }, take: 100,
     select: {
       id: true, type: true, status: true, country: true, options: true, message: true, customerReply: true, repliedAt: true, createdAt: true,
-      product: { select: { slug: true, status: true, translations: { where: { locale: { in: [locale, "en"] } }, select: { locale: true, name: true } }, images: { orderBy: { sortOrder: "asc" }, take: 1, select: { url: true } } } },
+      product: { select: { slug: true, status: true, translations: { select: { locale: true, name: true } }, images: { orderBy: { sortOrder: "asc" }, take: 1, select: { url: true } } } },
     },
   });
   const df = new Intl.DateTimeFormat(intlLocale(locale), { dateStyle: "medium" });

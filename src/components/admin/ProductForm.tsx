@@ -27,11 +27,11 @@ export function ProductForm({ product, categories, collections, action }: { prod
       <div className="grid gap-6 xl:grid-cols-[1fr_340px]">
         <div className="space-y-6">
           {LANGS.map(([l, label], i) => (
-            <Section key={l} title={`Content — ${label}`} aside={i === 0 ? <span className="text-xs text-muted">English required; French & Arabic fall back to English when empty.</span> : undefined}>
+            <Section key={l} title={`Content — ${label}`} aside={i === 0 ? <span className="text-xs text-muted">One language is enough. Visitors in the other languages see that text.</span> : undefined}>
               <details open={i === 0 || !!t(l)}>
                 <summary className="mb-4 cursor-pointer text-sm text-muted">{t(l) ? "Edit translation" : "Add translation"}</summary>
                 <div className="grid gap-4" dir={l === "ar" ? "rtl" : "ltr"}>
-                  <Field label="Name" name={`t.${l}.name`} defaultValue={t(l)?.name ?? ""} required={l === "en"} />
+                  <Field label="Name" name={`t.${l}.name`} defaultValue={t(l)?.name ?? ""} />
                   <Field label="Short description (cards)" name={`t.${l}.shortDescription`} defaultValue={t(l)?.shortDescription ?? ""} maxLength={300} />
                   <Area label="Description" name={`t.${l}.description`} defaultValue={t(l)?.description ?? ""} help="Plain text; blank lines make paragraphs." />
                   <div className="grid gap-4 md:grid-cols-2">

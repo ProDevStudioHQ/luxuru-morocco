@@ -6,10 +6,10 @@ import type { Locale } from "@/lib/i18n/config";
 export const PAGE_SIZE = 12;
 
 type Translated = { locale: string };
+/** The visitor's language, else English, else French, else whatever the owner wrote: a product may exist in one language only. */
 export function pickT<T extends Translated>(rows: T[], locale: Locale): T | undefined {
-  return rows.find((r) => r.locale === locale) ?? rows.find((r) => r.locale === "en") ?? rows[0];
+  return [locale, "en", "fr"].map((l) => rows.find((r) => r.locale === l)).find(Boolean) ?? rows[0];
 }
-const tWhere = (locale: Locale) => ({ where: { locale: { in: Array.from(new Set([locale, "en"])) } } });
 
 // ───────────── DTOs ─────────────
 
@@ -25,14 +25,13 @@ export type ProductCard = {
   material: string; dims: string | null;
 };
 
-const cardInclude = (locale: Locale) =>
-  ({
-    translations: tWhere(locale),
+const cardInclude = {
+    translations: true,
     images: { orderBy: { sortOrder: "asc" as const }, take: 2 },
     variants: { where: { isActive: true }, orderBy: { sortOrder: "asc" as const } },
-  }) satisfies Prisma.ProductInclude;
+} satisfies Prisma.ProductInclude;
 
-type CardRow = Prisma.ProductGetPayload<{ include: ReturnType<typeof cardInclude> }>;
+type CardRow = Prisma.ProductGetPayload<{ include: typeof cardInclude }>;
 
 const NEW_DAYS = 45;
 const BEST_SELLER_MIN_SALES = 3;
@@ -110,7 +109,7 @@ export async function buildWhere(q: CatalogQuery, locale: Locale): Promise<Prism
     const term = q.q.trim().slice(0, 80);
     and.push({
       OR: [
-        { translations: { some: { locale: { in: [locale, "en"] }, OR: [{ name: { contains: term, mode: "insensitive" } }, { shortDescription: { contains: term, mode: "insensitive" } }, { description: { contains: term, mode: "insensitive" } }] } } },
+        { translations: { some: { OR: [{ name: { contains: term, mode: "insensitive" } }, { shortDescription: { contains: term, mode: "insensitive" } }, { description: { contains: term, mode: "insensitive" } }] } } },
         { material: { contains: term, mode: "insensitive" } },
         { style: { contains: term, mode: "insensitive" } },
         { variants: { some: { sku: { equals: term, mode: "insensitive" } } } },
@@ -137,7 +136,7 @@ export async function listProducts(q: CatalogQuery, locale: Locale) {
   const pageSize = q.pageSize ?? PAGE_SIZE;
   const page = Math.max(1, q.page ?? 1);
   const [rows, total] = await Promise.all([
-    db.product.findMany({ where, include: cardInclude(locale), orderBy: orderBy(q.sort), skip: (page - 1) * pageSize, take: pageSize }),
+    db.product.findMany({ where, include: cardInclude, orderBy: orderBy(q.sort), skip: (page - 1) * pageSize, take: pageSize }),
     db.product.count({ where }),
   ]);
   return { items: rows.map((r) => toCard(r, locale)), total, page, pages: Math.max(1, Math.ceil(total / pageSize)) };
@@ -162,31 +161,31 @@ export async function getFacets(scope: Pick<CatalogQuery, "categorySlug" | "coll
 
 export async function productsBySlugs(slugs: string[], locale: Locale) {
   if (!slugs.length) return [];
-  const rows = await db.product.findMany({ where: { slug: { in: slugs }, status: "PUBLISHED" }, include: cardInclude(locale) });
+  const rows = await db.product.findMany({ where: { slug: { in: slugs }, status: "PUBLISHED" }, include: cardInclude });
   return slugs.map((s) => rows.find((r) => r.slug === s)).filter(Boolean).map((r) => toCard(r!, locale));
 }
 
 export async function productsByIds(ids: string[], locale: Locale) {
   if (!ids.length) return [];
-  const rows = await db.product.findMany({ where: { id: { in: ids }, status: "PUBLISHED" }, include: cardInclude(locale) });
+  const rows = await db.product.findMany({ where: { id: { in: ids }, status: "PUBLISHED" }, include: cardInclude });
   return ids.map((s) => rows.find((r) => r.id === s)).filter(Boolean).map((r) => toCard(r!, locale));
 }
 
 /** Products with a real old price above today's price. */
 export async function productsOnSale(locale: Locale, take: number) {
-  const rows = await db.product.findMany({ where: { status: "PUBLISHED", compareAtPrice: { gt: db.product.fields.basePrice } }, include: cardInclude(locale), orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }], take });
+  const rows = await db.product.findMany({ where: { status: "PUBLISHED", compareAtPrice: { gt: db.product.fields.basePrice } }, include: cardInclude, orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }], take });
   return rows.map((r) => toCard(r, locale));
 }
 
 export async function homeShelves(locale: Locale) {
   const base = { status: "PUBLISHED" as const };
   const [best, newest, exclusive, limited] = await Promise.all([
-    db.product.findMany({ where: { ...base, salesCount: { gte: BEST_SELLER_MIN_SALES } }, include: cardInclude(locale), orderBy: { salesCount: "desc" }, take: 8 }),
-    db.product.findMany({ where: base, include: cardInclude(locale), orderBy: [{ publishedAt: "desc" }], take: 8 }),
-    db.product.findMany({ where: { ...base, isExclusive: true }, include: cardInclude(locale), orderBy: { sortOrder: "asc" }, take: 8 }),
-    db.product.findMany({ where: { ...base, isLimitedEdition: true, editionSize: { not: null } }, include: cardInclude(locale), orderBy: { sortOrder: "asc" }, take: 8 }),
+    db.product.findMany({ where: { ...base, salesCount: { gte: BEST_SELLER_MIN_SALES } }, include: cardInclude, orderBy: { salesCount: "desc" }, take: 8 }),
+    db.product.findMany({ where: base, include: cardInclude, orderBy: [{ publishedAt: "desc" }], take: 8 }),
+    db.product.findMany({ where: { ...base, isExclusive: true }, include: cardInclude, orderBy: { sortOrder: "asc" }, take: 8 }),
+    db.product.findMany({ where: { ...base, isLimitedEdition: true, editionSize: { not: null } }, include: cardInclude, orderBy: { sortOrder: "asc" }, take: 8 }),
   ]);
-  const featured = await db.product.findMany({ where: { ...base, isFeatured: true }, include: cardInclude(locale), orderBy: { sortOrder: "asc" }, take: 8 });
+  const featured = await db.product.findMany({ where: { ...base, isFeatured: true }, include: cardInclude, orderBy: { sortOrder: "asc" }, take: 8 });
   return {
     bestSellers: best.map((r) => toCard(r, locale)),
     // When there are not enough sales yet, "featured" is shown instead of fabricating best sellers.
@@ -203,7 +202,7 @@ export type CategoryNode = { id: string; slug: string; name: string; description
 
 export const getCategoryTree = cache(async (locale: Locale): Promise<CategoryNode[]> => {
   try {
-    const rows = await db.category.findMany({ where: { isPublished: true }, include: { translations: tWhere(locale), parent: { select: { slug: true } } }, orderBy: { sortOrder: "asc" } });
+    const rows = await db.category.findMany({ where: { isPublished: true }, include: { translations: true, parent: { select: { slug: true } } }, orderBy: { sortOrder: "asc" } });
     const map = new Map<string, CategoryNode>();
     for (const r of rows) {
       const t = pickT(r.translations, locale);
@@ -233,7 +232,7 @@ export async function findCategory(slug: string, locale: Locale) {
 }
 
 export async function getCollection(slug: string, locale: Locale) {
-  const c = await db.collection.findFirst({ where: { slug, isPublished: true }, include: { translations: tWhere(locale) } });
+  const c = await db.collection.findFirst({ where: { slug, isPublished: true }, include: { translations: true } });
   if (!c) return null;
   const t = pickT(c.translations, locale);
   return { id: c.id, slug: c.slug, imageUrl: c.imageUrl, name: t?.name ?? c.slug, description: t?.description ?? "", seoTitle: t?.seoTitle, seoDescription: t?.seoDescription };
@@ -241,7 +240,7 @@ export async function getCollection(slug: string, locale: Locale) {
 
 export async function listCollections(locale: Locale) {
   try {
-    const rows = await db.collection.findMany({ where: { isPublished: true }, include: { translations: tWhere(locale) }, orderBy: { sortOrder: "asc" } });
+    const rows = await db.collection.findMany({ where: { isPublished: true }, include: { translations: true }, orderBy: { sortOrder: "asc" } });
     return rows.map((c) => ({ slug: c.slug, imageUrl: c.imageUrl, name: pickT(c.translations, locale)?.name ?? c.slug }));
   } catch {
     return [];
@@ -254,11 +253,11 @@ export const getProduct = cache(async (slug: string, locale: Locale) => {
   const p = await db.product.findFirst({
     where: { slug, status: "PUBLISHED" },
     include: {
-      translations: tWhere(locale),
+      translations: true,
       images: { orderBy: { sortOrder: "asc" } },
       videos: { orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }] },
       variants: { where: { isActive: true }, orderBy: { sortOrder: "asc" } },
-      category: { include: { translations: tWhere(locale), parent: { include: { translations: tWhere(locale) } } } },
+      category: { include: { translations: true, parent: { include: { translations: true } } } },
       reviews: { where: { status: "APPROVED" }, orderBy: { createdAt: "desc" }, take: 20 },
     },
   });
@@ -284,7 +283,7 @@ export type ProductDetail = NonNullable<Awaited<ReturnType<typeof getProduct>>>;
 export async function relatedProducts(productId: string, categoryId: string | null, type: ProductType, locale: Locale) {
   const rows = await db.product.findMany({
     where: { status: "PUBLISHED", id: { not: productId }, OR: [{ categoryId: categoryId ?? undefined }, { type }] },
-    include: cardInclude(locale), orderBy: [{ isFeatured: "desc" }, { salesCount: "desc" }], take: 4,
+    include: cardInclude, orderBy: [{ isFeatured: "desc" }, { salesCount: "desc" }], take: 3,
   });
   return rows.map((r) => toCard(r, locale));
 }

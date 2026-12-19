@@ -13,14 +13,14 @@ export function RecentlyViewed({ excludeId }: { excludeId: string }) {
   useEffect(() => {
     let ids: string[] = [];
     try { ids = JSON.parse(localStorage.getItem(RECENT_KEY) ?? "[]"); } catch {}
-    ids = ids.filter((x) => x !== excludeId).slice(0, 4);
+    ids = ids.filter((x) => x !== excludeId).slice(0, 3);
     if (ids.length) recentlyViewedAction(locale, ids).then(setItems).catch(() => {});
   }, [excludeId, locale]);
   if (!items.length) return null;
   return (
     <section className="container-lm py-20" aria-labelledby="recent-title">
       <h2 id="recent-title" className="h3 mb-10">{dict.product.recentlyViewed}</h2>
-      <ProductGrid products={items} cols="lg:grid-cols-4" />
+      <ProductGrid products={items} />
     </section>
   );
 }
