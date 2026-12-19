@@ -56,3 +56,4 @@ The platform is **not production-ready** until every item marked **Blocker** is 
 - [ ] Lighthouse/PageSpeed on home, listing, product, checkout (target LCP < 2.5 s, CLS < 0.1, INP < 200 ms).
 - [ ] Search Console: domain verified, sitemap submitted, hreflang reviewed.
 - [ ] Cookie banner: analytics only after consent; consent choice persists.
+- [ ] Cookie policy page mentions page visits, time on pages, source and device (new installs have this text; edit an existing page in the dashboard under Pages).

@@ -8,6 +8,8 @@ import { getDictionary } from "@/lib/i18n";
 import { getSetting, tr, HOME_SECTIONS, type HomeSection } from "@/lib/services/settings";
 import { categoryProductCounts, getCategoryTree, homeShelves, latestReviews, listProducts, productsBySlugs, type ProductCard } from "@/lib/services/catalog";
 import { alternates } from "@/lib/seo";
+import { activeBlocks, pageOrder } from "@/lib/home-blocks";
+import { HomeBlock } from "@/components/home/HomeBlock";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { ProductTabs } from "@/components/home/ProductTabs";
 import { ProductGrid } from "@/components/catalog/ProductCard";
@@ -17,6 +19,8 @@ import { Markdown } from "@/components/ui/Markdown";
 import { Reveal } from "@/components/home/Reveal";
 
 export const revalidate = 300;
+/** Outside the component: dates of added parts are checked each time the page is rebuilt. */
+const currentTime = () => Date.now();
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -78,9 +82,9 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   // Blocks switched off in the dashboard (Home page → Sections).
   const off = new Set(home.hiddenSections);
   const show = (k: HomeSection) => (k === "promo" ? home.promo.enabled && !!tr(home.promo.title, locale) : !off.has(k));
-  const known = home.sectionOrder.filter((k, i, all): k is HomeSection => (HOME_SECTIONS as readonly string[]).includes(k) && all.indexOf(k) === i);
-  const order = [...known, ...HOME_SECTIONS.filter((k) => !known.includes(k))].filter(show);
-  const before = (k: HomeSection) => order[order.indexOf(k) - 1];
+  const added = activeBlocks(home.blocks, currentTime()).filter((b) => !off.has(b.id));
+  const order = pageOrder(home.sectionOrder, HOME_SECTIONS, added).filter((k) => !(HOME_SECTIONS as readonly string[]).includes(k) || show(k as HomeSection));
+  const before = (k: string) => order[order.indexOf(k) - 1];
   const tree = await getCategoryTree(locale).catch(() => []);
   const counts = await categoryProductCounts();
 
@@ -110,8 +114,33 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const words = tr(h.title, locale).split(/\s+/).filter(Boolean);
   const gradFrom = words.length > 1 ? words.length - 1 : words.length;
 
-  // Blocks below the hero; the dashboard decides which ones show and in what order.
-  const blocks: Record<HomeSection, ReactNode> = {
+  // The dashboard decides which blocks show and in what order.
+  const blocks: Record<string, ReactNode> = {
+      /* Hero: its own block under the menu bar. The whole photo is shown uncropped (any aspect ratio: object-contain
+          over a blurred copy of itself), with the headline beside it on desktop and below it on phones — no text on the photo. */
+      hero: <section className={`container-lm ${order[0] === "hero" ? "pt-3 sm:pt-5" : "pt-12 sm:pt-16"}`} aria-labelledby="hero-title">
+        <div className="grid items-center gap-7 lg:grid-cols-[minmax(0,0.82fr)_minmax(0,1.18fr)] lg:gap-14">
+          <HeroSlides photos={photos} alt={tr(h.imageAlt, locale)} seconds={Math.min(30, Math.max(2, Number(h.slideSeconds) || 5))} />
+          <div className="lg:order-1">
+            {tr(h.eyebrow, locale) && <p className="eyebrow animate-rise">{tr(h.eyebrow, locale)}</p>}
+            <h1 id="hero-title" className="display mt-3 text-balance">
+              {words.map((w, i) => (
+                <Fragment key={i}>
+                  <span className={`word-rise ${i >= gradFrom ? "accent-word-ink" : ""}`} style={{ "--d": `${140 + i * 80}ms` } as CSSProperties}>{w}</span>
+                  {i < words.length - 1 ? " " : ""}
+                </Fragment>
+              ))}
+            </h1>
+            <p className="mt-5 max-w-xl animate-rise text-[1.0625rem] leading-relaxed text-muted sm:text-lg" style={{ animationDelay: `${220 + words.length * 80}ms` }}>{tr(h.subtitle, locale)}</p>
+            <div className="mt-8 flex animate-rise flex-wrap gap-3" style={{ animationDelay: `${340 + words.length * 80}ms` }}>
+              <Link href={safeHref(locale, h.primaryHref)} className="magnetic btn-primary transition-transform">{tr(h.primaryLabel, locale)}<Icon name="arrowRight" size={16} className="flip-rtl" /></Link>
+              <Link href={safeHref(locale, h.secondaryHref)} className="btn-outline">{tr(h.secondaryLabel, locale)}</Link>
+            </div>
+            {tr(h.secondary, locale) && <p className="mt-8 font-mono text-xs leading-relaxed text-muted animate-rise" style={{ animationDelay: `${460 + words.length * 80}ms` }}>{tr(h.secondary, locale)}</p>}
+          </div>
+        </div>
+      </section>,
+
       craft: show("craft") && <section className="container-lm pt-16 sm:pt-24" aria-labelledby="craft-title">
         <div className="bg-night-glow relative isolate overflow-hidden rounded-[32px] text-white">
         <div className="aurora opacity-60" aria-hidden />
@@ -353,33 +382,10 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       </section>,
   };
 
+  for (const b of added) blocks[b.id] = <HomeBlock block={b} locale={locale} d={d} first={order[0] === b.id} />;
+
   return (
     <>
-      {/* Hero: its own block under the menu bar. The whole photo is shown uncropped (any aspect ratio: object-contain
-          over a blurred copy of itself), with the headline beside it on desktop and below it on phones — no text on the photo. */}
-      <section className="container-lm pt-3 sm:pt-5" aria-labelledby="hero-title">
-        <div className="grid items-center gap-7 lg:grid-cols-[minmax(0,0.82fr)_minmax(0,1.18fr)] lg:gap-14">
-          <HeroSlides photos={photos} alt={tr(h.imageAlt, locale)} seconds={Math.min(30, Math.max(2, Number(h.slideSeconds) || 5))} />
-          <div className="lg:order-1">
-            {tr(h.eyebrow, locale) && <p className="eyebrow animate-rise">{tr(h.eyebrow, locale)}</p>}
-            <h1 id="hero-title" className="display mt-3 text-balance">
-              {words.map((w, i) => (
-                <Fragment key={i}>
-                  <span className={`word-rise ${i >= gradFrom ? "accent-word-ink" : ""}`} style={{ "--d": `${140 + i * 80}ms` } as CSSProperties}>{w}</span>
-                  {i < words.length - 1 ? " " : ""}
-                </Fragment>
-              ))}
-            </h1>
-            <p className="mt-5 max-w-xl animate-rise text-[1.0625rem] leading-relaxed text-muted sm:text-lg" style={{ animationDelay: `${220 + words.length * 80}ms` }}>{tr(h.subtitle, locale)}</p>
-            <div className="mt-8 flex animate-rise flex-wrap gap-3" style={{ animationDelay: `${340 + words.length * 80}ms` }}>
-              <Link href={safeHref(locale, h.primaryHref)} className="magnetic btn-primary transition-transform">{tr(h.primaryLabel, locale)}<Icon name="arrowRight" size={16} className="flip-rtl" /></Link>
-              <Link href={safeHref(locale, h.secondaryHref)} className="btn-outline">{tr(h.secondaryLabel, locale)}</Link>
-            </div>
-            {tr(h.secondary, locale) && <p className="mt-8 font-mono text-xs leading-relaxed text-muted animate-rise" style={{ animationDelay: `${460 + words.length * 80}ms` }}>{tr(h.secondary, locale)}</p>}
-          </div>
-        </div>
-      </section>
-
       {order.map((k) => <Fragment key={k}>{blocks[k]}</Fragment>)}
       {order.at(-1) !== "cta" && <div className="pb-16 sm:pb-24" aria-hidden />}
     </>

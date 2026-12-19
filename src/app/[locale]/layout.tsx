@@ -22,6 +22,7 @@ import { ScrollExtras } from "@/components/layout/ScrollExtras";
 import { themeScript } from "@/components/layout/ThemeToggle";
 import { Effects } from "@/components/ui/Effects";
 import { CookieConsent } from "@/components/layout/CookieConsent";
+import { VisitTracker } from "@/components/layout/VisitTracker";
 import { JsonLd, organizationLd } from "@/lib/seo";
 import { countryOptions } from "@/lib/countries";
 import { themeCss } from "@/lib/theme";
@@ -96,6 +97,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
           <Effects />
           <ChatDock chat={chat.enabled} whatsapp={waIcon} welcome={tr(chat.welcome, locale)} brand={brand.name} />
           <CookieConsent />
+          <VisitTracker locale={locale} />
         </ShopProvider>
       </body>
     </html>

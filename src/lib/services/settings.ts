@@ -2,6 +2,9 @@ import { cache } from "react";
 import { db } from "@/lib/db";
 import type { Locale } from "@/lib/i18n/config";
 import { env } from "@/lib/env";
+import type { HomeBlock } from "@/lib/home-blocks";
+
+export type { HomeBlock };
 
 /** A string translated per locale. English is the fallback. */
 export type L = { en: string; fr?: string; ar?: string };
@@ -42,8 +45,11 @@ export type ThemeSettings = { primary: string; accent: string; night: string; ba
 export type NavigationSettings = { hiddenCategorySlugs: string[]; links: { label: L; href: string }[]; showContact: boolean; showShop: boolean };
 export type HomeCollectionCard = { categorySlug: string; title: L; description: L; imageUrl: string };
 export type HomepageSettings = {
+  /** Parts added in the dashboard (announcement, banner, listings, offer…). Read through activeBlocks(). */
+  blocks: HomeBlock[];
+  /** Keys of built-in and added parts that are switched off. */
   hiddenSections: string[];
-  /** Block order chosen in the dashboard; blocks missing from it follow in the default order. */
+  /** Block order chosen in the dashboard; blocks missing from it follow in the default order. May hold "hero" and added parts. */
   sectionOrder: string[];
   /** Up to 6 categories for the home page, in order, each with up to 4 chosen products ("" = filled automatically). Empty = the first 6. */
   categories: { slug: string; productSlugs: string[] }[];
@@ -124,7 +130,7 @@ export const DEFAULT_SETTINGS: SettingsMap = {
   theme: { primary: "", accent: "", night: "", background: "", surface: "", ink: "" },
   navigation: { hiddenCategorySlugs: [], links: [], showContact: true, showShop: true },
   homepage: {
-    hiddenSections: [], sectionOrder: [], categories: [], faq: [],
+    blocks: [], hiddenSections: [], sectionOrder: [], categories: [], faq: [],
     hero: {
       slides: [], slideSeconds: 5,
       imageUrl: "/images/hero-office-mosaic-desk.jpg",

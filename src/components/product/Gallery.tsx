@@ -3,17 +3,10 @@
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/ui/Icon";
+import { videoEmbed } from "@/lib/video";
 import { useShop } from "@/components/layout/ShopProvider";
 
 export type GalleryItem = { url: string; alt: string; kind: "PRODUCT" | "LIFESTYLE" | "DETAIL" | "VIDEO"; width?: number | null; height?: number | null };
-
-function videoEmbed(url: string): { type: "file" | "iframe"; src: string } {
-  const yt = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([\w-]{11})/);
-  if (yt) return { type: "iframe", src: `https://www.youtube-nocookie.com/embed/${yt[1]}` };
-  const vimeo = url.match(/vimeo\.com\/(\d+)/);
-  if (vimeo) return { type: "iframe", src: `https://player.vimeo.com/video/${vimeo[1]}?dnt=1` };
-  return { type: "file", src: url };
-}
 
 function Media({ item, sizes, priority, zoom }: { item: GalleryItem; sizes: string; priority?: boolean; zoom?: { x: number; y: number } | null }) {
   if (item.kind === "VIDEO") {

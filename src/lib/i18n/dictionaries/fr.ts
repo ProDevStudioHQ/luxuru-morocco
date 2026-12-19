@@ -16,6 +16,7 @@ const fr: Dictionary = {
     notFound: "Cette page est introuvable.", backHome: "Retour à l'accueil", from: "À partir de", priceOnRequest: "Prix sur demande",
   },
   home: {
+    days: "Jours", hours: "Heures", minutes: "Min", seconds: "Sec", useCode: "Utilisez le code",
     heroPhotos: "Photos principales", heroPhotoN: "Photo {n} sur {total}", heroPause: "Mettre le diaporama en pause", heroPlay: "Lancer le diaporama", 
     aboutEyebrow: "À propos", categoriesEyebrow: "Par pièce", categoriesTitleA: "Chaque pièce,", categoriesTitleB: "une maison.", categoriesAll: "Toutes les catégories", heroEyebrow: "Conçu au Maroc", heroCtaPrimary: "Découvrir la collection", heroCtaSecondary: "Notre histoire",
     collectionsEyebrow: "Les collections", exploreCollection: "Explorer la collection",

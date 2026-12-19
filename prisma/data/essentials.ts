@@ -71,7 +71,7 @@ Access, rectification, deletion, objection, restriction and portability, as appl
 Used to run the store: shopping bag, sign-in session, language and currency preferences, and your cookie choice. They cannot be disabled.
 
 ## Analytics (optional)
-Only if you accept: first-party measurement of product views, searches and checkout steps to improve the store. No advertising cookies are used. You can change your choice at any time by clearing the consent cookie.
+Only if you accept: first-party measurement of the pages you visit, the time spent on them, the site or campaign link you came from, your type of device and time zone, product views, searches and checkout steps, to improve the store. A random number kept in your browser tells a new visitor from a returning one. No advertising cookies are used. You can change your choice at any time by clearing the consent cookie.
 
 ## Third parties
 Payment pages are operated by the payment provider and governed by its own policy.` },

@@ -14,6 +14,7 @@ const en = {
     notFound: "We couldn't find that page.", backHome: "Return home", from: "From", priceOnRequest: "Price on request",
   },
   home: {
+    days: "Days", hours: "Hours", minutes: "Min", seconds: "Sec", useCode: "Use the code",
     heroPhotos: "Hero photos", heroPhotoN: "Photo {n} of {total}", heroPause: "Pause slideshow", heroPlay: "Play slideshow", 
     aboutEyebrow: "About us", categoriesEyebrow: "Shop by room", categoriesTitleA: "Every room,", categoriesTitleB: "one house.", categoriesAll: "All categories", heroEyebrow: "Designed in Morocco", heroCtaPrimary: "Explore the Collection", heroCtaSecondary: "Discover Our Story",
     collectionsEyebrow: "The Collections", exploreCollection: "Explore collection",

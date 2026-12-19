@@ -45,7 +45,7 @@ tests/                   vitest unit tests for the money, tax, shipping, pricing
 | `orders.ts`, `reconcile.ts`, `webhooks.ts` | Order state machine. `markOrderPaid` and `markPaymentFailed` use conditional updates. Webhook dedupe. |
 | `fulfillment.ts` | Shipments, tracking, status emails |
 | `email/` | Provider adapter (Resend or log) and localized templates (en/fr/ar) |
-| `analytics.ts`, `abandoned.ts` | First-party events (consent-gated), confirmed-purchase metrics, consented cart reminders |
+| `analytics.ts`, `abandoned.ts` | First-party events (consent-gated): page views, visible time per page, traffic source, product and checkout steps; staff are not counted. Confirmed-purchase metrics, consented cart reminders |
 | `cms.ts`, `settings.ts`, `snapshot.ts`, `storage.ts` | Content pages, homepage blocks, brand settings, image storage (local or S3) |
 
 ## Key invariants

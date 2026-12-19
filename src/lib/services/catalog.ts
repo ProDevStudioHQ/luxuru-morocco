@@ -172,6 +172,12 @@ export async function productsByIds(ids: string[], locale: Locale) {
   return ids.map((s) => rows.find((r) => r.id === s)).filter(Boolean).map((r) => toCard(r!, locale));
 }
 
+/** Products with a real old price above today's price. */
+export async function productsOnSale(locale: Locale, take: number) {
+  const rows = await db.product.findMany({ where: { status: "PUBLISHED", compareAtPrice: { gt: db.product.fields.basePrice } }, include: cardInclude(locale), orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }], take });
+  return rows.map((r) => toCard(r, locale));
+}
+
 export async function homeShelves(locale: Locale) {
   const base = { status: "PUBLISHED" as const };
   const [best, newest, exclusive, limited] = await Promise.all([

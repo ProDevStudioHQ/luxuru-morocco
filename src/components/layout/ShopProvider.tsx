@@ -56,7 +56,7 @@ export function ShopProvider({ children, locale, dict, money, initialCart, initi
     const r = await addToCartAction(locale, variantId, qty);
     if (r.cart) setCart(r.cart);
     if (!r.ok) { notify(errorText(r.error), "error"); return false; }
-    track("add_to_cart", { variantId, qty });
+    track("add_to_cart", { meta: { variantId, qty } });
     if (opts.openDrawer !== false) setDrawerOpen(true);
     return true;
   }, [locale, notify, errorText]);

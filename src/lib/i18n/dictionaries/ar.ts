@@ -16,6 +16,7 @@ const ar: Dictionary = {
     notFound: "لم نتمكن من العثور على هذه الصفحة.", backHome: "العودة إلى الرئيسية", from: "ابتداءً من", priceOnRequest: "السعر عند الطلب",
   },
   home: {
+    days: "أيام", hours: "ساعات", minutes: "دقائق", seconds: "ثوانٍ", useCode: "استخدم الرمز",
     heroPhotos: "الصور الرئيسية", heroPhotoN: "الصورة {n} من {total}", heroPause: "إيقاف عرض الصور", heroPlay: "تشغيل عرض الصور", 
     aboutEyebrow: "من نحن", categoriesEyebrow: "حسب الغرفة", categoriesTitleA: "كل غرفة،", categoriesTitleB: "بيت واحد.", categoriesAll: "كل الفئات", heroEyebrow: "صُمّم في المغرب", heroCtaPrimary: "اكتشف المجموعة", heroCtaSecondary: "اكتشف قصتنا",
     collectionsEyebrow: "المجموعات", exploreCollection: "استكشف المجموعة",
