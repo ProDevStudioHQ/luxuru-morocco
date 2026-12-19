@@ -10,6 +10,7 @@ import { useShop } from "./ShopProvider";
 import { localeNames, locales, lp, fmt, type Locale } from "@/lib/i18n/config";
 import { setCurrencyAction } from "@/app/actions/shop";
 import { ThemeToggle } from "./ThemeToggle";
+import { Wordmark } from "./Wordmark";
 import { categoryIcon } from "@/lib/category-icons";
 
 export type NavCategory = { slug: string; name: string; imageUrl: string | null; children: { slug: string; name: string; imageUrl: string | null }[] };
@@ -100,7 +101,7 @@ export function Header({ brandName, logoUrl, categories, currencies, signedIn, e
             {logoUrl ? (
               <Image src={logoUrl} alt={brandName} width={180} height={44} className="h-8 w-auto lg:h-9" priority />
             ) : (
-              <span className="brandmark truncate whitespace-nowrap text-[1.25rem] leading-none sm:text-[1.625rem]" dir="ltr">{titleCase(brandName)}</span>
+              <Wordmark name={brandName} />
             )}
           </Link>
 
@@ -114,7 +115,7 @@ export function Header({ brandName, logoUrl, categories, currencies, signedIn, e
 
           <div className="ms-auto flex shrink-0 items-center gap-0.5 sm:gap-1 xl:ms-0">
             <button type="button" className={`${iconBtn} inline-flex`} aria-label={dict.nav.search} title={dict.nav.search} onClick={() => setSearchOpen(true)}><Icon name="search" size={19} /></button>
-            <ThemeToggle className="text-white/80 hover:text-white" />
+            <ThemeToggle className="text-white/80 hover:text-white max-[359px]:hidden" />
             <Link href={lp(locale, signedIn ? "/account" : "/account/login")} className={`${iconBtn} hidden sm:inline-flex`} aria-label={dict.nav.account} title={dict.nav.account}><Icon name="user" size={19} /></Link>
             <Link href={lp(locale, "/wishlist")} className={`${iconBtn} relative hidden sm:inline-flex`} aria-label={`${dict.nav.wishlist} (${wishlist.size})`} title={dict.nav.wishlist}>
               <Icon name="heart" size={19} />
@@ -181,7 +182,6 @@ function AllCategoriesPanel({ categories }: { categories: NavCategory[] }) {
 const iconBtn = "size-10 items-center justify-center rounded-full text-white/80 transition-colors hover:bg-white/10 hover:text-white sm:size-11";
 
 /** "LUXURY MOROCCAN" → "Luxury Moroccan" for the italic serif wordmark (the configured name stays the accessible label). */
-const titleCase = (s: string) => s.toLowerCase().replace(/(^|\s)(\p{L})/gu, (_, sp: string, c: string) => sp + c.toUpperCase());
 
 function Count({ n }: { n: number }) {
   return (
@@ -387,7 +387,7 @@ function MobileMenu({ items, currencies, signedIn, onClose, brandName }: { items
       <div className="absolute inset-0 bg-night/50 backdrop-blur-sm animate-fade" onClick={onClose} />
       <div className="absolute inset-y-0 start-0 flex w-[min(88vw,400px)] flex-col bg-surface text-ink shadow-drawer animate-[rise_.4s_var(--ease-luxe)_both]">
         <div className="bg-night-glow flex h-16 items-center justify-between px-4 text-white">
-          <span className="brandmark text-xl" dir="ltr">{titleCase(brandName)}</span>
+          <Wordmark name={brandName} />
           <button ref={closeRef} type="button" className="btn-icon -me-2.5 hover:bg-white/10" aria-label={dict.nav.close} onClick={onClose}><Icon name="close" /></button>
         </div>
         <nav aria-label="Mobile" className="flex-1 overflow-y-auto px-4 py-3">

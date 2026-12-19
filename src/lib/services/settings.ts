@@ -1,4 +1,5 @@
 import { cache } from "react";
+import { plainName } from "@/lib/brand";
 import { db } from "@/lib/db";
 import type { Locale } from "@/lib/i18n/config";
 import { env } from "@/lib/env";
@@ -239,7 +240,9 @@ function merge<T>(defaults: T, stored: unknown): T {
 export const getSetting = cache(async <K extends keyof SettingsMap>(key: K): Promise<SettingsMap[K]> => {
   try {
     const row = await db.setting.findUnique({ where: { key } });
-    return merge(DEFAULT_SETTINGS[key], row?.value);
+    const value = merge(DEFAULT_SETTINGS[key], row?.value);
+    if (key === "brand") { const b = value as BrandSettings; return { ...b, name: plainName(b.name) } as SettingsMap[K]; }
+    return value;
   } catch {
     return DEFAULT_SETTINGS[key];
   }

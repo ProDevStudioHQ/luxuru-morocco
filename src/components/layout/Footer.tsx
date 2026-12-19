@@ -1,3 +1,5 @@
+import { titleCase } from "@/lib/brand";
+import { Wordmark } from "./Wordmark";
 import Link from "next/link";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { NewsletterForm } from "./NewsletterForm";
@@ -15,7 +17,6 @@ import { socialLinks } from "@/lib/social";
  * and active integrations — nothing is shown that is not configured.
  */
 /** "LUXURY MOROCCAN" → "Luxury Moroccan" for the italic serif wordmark, like the header. */
-const titleCase = (s: string) => s.toLowerCase().replace(/(^|\s)(\p{L})/gu, (_, sp: string, c: string) => sp + c.toUpperCase());
 
 export async function Footer({ locale, dict, categories, currencies }: { locale: Locale; dict: Dictionary; categories: CategoryNode[]; currencies: { code: string; name: string }[] }) {
   const [brand, social, contact, wa, footer] = await Promise.all([getSetting("brand"), getSetting("social"), getSetting("contact"), whatsappNumber(), getSetting("footer")]);
@@ -88,7 +89,7 @@ export async function Footer({ locale, dict, categories, currencies }: { locale:
       {/* Brand + links */}
       <div className="container-lm grid gap-10 pt-14 pb-10 sm:grid-cols-2 lg:grid-cols-12">
         <div className="sm:col-span-2 lg:col-span-4">
-          <p className="brandmark text-2xl" dir="ltr">{titleCase(brand.name)}</p>
+          <p><Wordmark name={brand.name} large /></p>
           <p className="mt-4 max-w-sm text-sm leading-relaxed text-white/60">{tr(brand.description, locale)}</p>
           {socials.length > 0 && (
             <ul className="mt-6 flex flex-wrap gap-2" aria-label={f.social}>
@@ -125,7 +126,7 @@ export async function Footer({ locale, dict, categories, currencies }: { locale:
       {note && <p className="container-lm whitespace-pre-line pb-8 text-center text-sm leading-relaxed text-white/60">{note}</p>}
 
       {/* Large faded wordmark */}
-      <p className="brandmark pointer-events-none select-none overflow-hidden whitespace-nowrap text-center text-[clamp(3rem,12vw,11rem)] leading-[0.85] text-white/[0.06]" dir="ltr" aria-hidden>{titleCase(brand.name)}</p>
+      <p className="brandmark pointer-events-none select-none overflow-hidden whitespace-nowrap text-center text-[clamp(3rem,12vw,11rem)] leading-[0.85] text-white/[0.06]" dir="ltr" aria-hidden>{titleCase(brand.name.length > 16 ? brand.name.split(" ")[0] : brand.name)}</p>
 
       {/* Legal bar */}
       <div className="border-t border-white/10">
