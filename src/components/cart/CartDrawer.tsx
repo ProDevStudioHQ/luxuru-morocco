@@ -39,7 +39,7 @@ export function CartDrawer() {
             <ul className="flex-1 divide-y divide-line overflow-y-auto px-6">
               {cart.lines.map((l) => (
                 <li key={l.id} className="flex gap-4 py-5">
-                  <Link href={lp(locale, `/product/${l.slug}`)} className="frame aspect-[4/5] w-22 shrink-0" onClick={() => setDrawerOpen(false)}>
+                  <Link href={lp(locale, `/product/${l.slug}`)} className="frame aspect-[var(--card-ratio)] w-22 shrink-0" onClick={() => setDrawerOpen(false)}>
                     {l.imageUrl && <Image src={l.imageUrl} alt={l.imageAlt} fill sizes="88px" className="object-cover" />}
                   </Link>
                   <div className="flex min-w-0 flex-1 flex-col">

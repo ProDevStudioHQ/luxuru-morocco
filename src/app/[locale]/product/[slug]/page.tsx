@@ -12,6 +12,7 @@ import { alternates, JsonLd, productLd } from "@/lib/seo";
 import { Breadcrumbs } from "@/components/catalog/Breadcrumbs";
 import { ProductGrid } from "@/components/catalog/ProductCard";
 import { ProductViewTracker } from "@/components/catalog/ViewTracker";
+import { photoRatio } from "@/lib/services/photo-shape";
 import { Gallery, type GalleryItem } from "@/components/product/Gallery";
 import { PurchasePanel } from "@/components/product/PurchasePanel";
 import { QuoteForm } from "@/components/product/QuoteForm";
@@ -53,7 +54,10 @@ export default async function ProductPage({ params }: P) {
   const brand = await getSetting("brand");
   const related = await relatedProducts(p.id, p.categoryId, p.type, locale);
 
-  const gallery: GalleryItem[] = p.images.map((i) => ({ url: i.url, alt: i.alt || p.t.name, kind: i.kind, width: i.width, height: i.height }));
+  const gallery: GalleryItem[] = await Promise.all(p.images.map(async (i) => {
+    const ratio = await photoRatio(i.url);
+    return { url: i.url, alt: i.alt || p.t.name, kind: i.kind, width: ratio ?? i.width, height: ratio ? 1 : i.height };
+  }));
   // Videos follow the main photo, in the admin's order. (Legacy single `videoUrl` only if no videos exist.)
   const videos: GalleryItem[] = (p.videos.length ? p.videos : p.videoUrl ? [{ url: p.videoUrl, title: "" }] : [])
     .map((v, i, all) => ({ url: v.url, alt: v.title || `${p.t.name} — ${d.product.video}${all.length > 1 ? ` ${i + 1}` : ""}`, kind: "VIDEO" as const }));

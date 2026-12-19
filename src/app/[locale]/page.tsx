@@ -1,3 +1,4 @@
+import { photoRatio } from "@/lib/services/photo-shape";
 import type { Metadata } from "next";
 import { Fragment, type CSSProperties, type ReactNode } from "react";
 import Link from "next/link";
@@ -108,7 +109,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
     }
   };
   const rails = (await Promise.all(homeCats.map(railFor))).filter((r) => r !== null);
-  const photos = [...new Set([h.imageUrl, ...h.slides])].filter(Boolean);
+  const photos = await Promise.all([...new Set([h.imageUrl, ...h.slides])].filter(Boolean).map(async (src) => ({ src, ratio: await photoRatio(src) })));
   const faq = home.faq.map((x) => ({ q: tr(x.q, locale), a: tr(x.a, locale) })).filter((x) => x.q && x.a);
   const reviews = await latestReviews(locale).catch(() => []);
   const words = tr(h.title, locale).split(/\s+/).filter(Boolean);
@@ -116,8 +117,8 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
 
   // The dashboard decides which blocks show and in what order.
   const blocks: Record<string, ReactNode> = {
-      /* Hero: its own block under the menu bar. The whole photo is shown uncropped (any aspect ratio: object-contain
-          over a blurred copy of itself), with the headline beside it on desktop and below it on phones — no text on the photo. */
+      /* Hero: its own block under the menu bar. The frame takes the shape of each photo, so it is shown
+          whole without bars, with the headline beside it on desktop and below it on phones — no text on the photo. */
       hero: <section className={`container-lm ${order[0] === "hero" ? "pt-3 sm:pt-5" : "pt-12 sm:pt-16"}`} aria-labelledby="hero-title">
         <div className="grid items-center gap-7 lg:grid-cols-[minmax(0,0.82fr)_minmax(0,1.18fr)] lg:gap-14">
           <HeroSlides photos={photos} alt={tr(h.imageAlt, locale)} seconds={Math.min(30, Math.max(2, Number(h.slideSeconds) || 5))} />

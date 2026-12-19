@@ -191,6 +191,7 @@ html:not(.dark) { color-scheme: light; }
   html.dark .notice-ok { @apply border-success/30 bg-success/10; }
 
   /* Image frames keep fixed aspect ratios (no CLS) */
+  :root { --card-ratio: 0.8; }
   .frame { @apply relative overflow-hidden rounded-sm bg-sand; }
   .zoom-on-hover img { @apply transition-transform; transition-duration: var(--duration-slow); transition-timing-function: var(--ease-luxe); }
   .group:hover .zoom-on-hover img, .zoom-on-hover:hover img { transform: scale(1.035); }

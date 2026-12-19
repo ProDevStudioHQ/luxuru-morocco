@@ -313,7 +313,7 @@ export function CheckoutView({ initialQuote, user, savedAddresses, defaultCountr
             <ul className="mt-5 divide-y divide-line">
               {quote.lines.map((l) => (
                 <li key={l.id} className="flex gap-4 py-4">
-                  <div className="frame relative aspect-[4/5] w-16 shrink-0">
+                  <div className="frame relative aspect-[var(--card-ratio)] w-16 shrink-0">
                     {l.imageUrl && <Image src={l.imageUrl} alt={l.imageAlt} fill sizes="64px" className="object-cover" />}
                     <span className="absolute -end-2 -top-2 flex size-5 items-center justify-center rounded-full bg-ink text-[0.625rem] text-surface">{l.quantity}</span>
                   </div>

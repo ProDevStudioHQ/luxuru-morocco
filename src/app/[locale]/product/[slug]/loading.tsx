@@ -3,7 +3,7 @@ export default function Loading() {
   return (
     <div className="container-lm grid gap-8 py-8 lg:grid-cols-[1.1fr_0.9fr] lg:gap-14" aria-busy="true">
       <span className="sr-only">Loading…</span>
-      <div className="skeleton aspect-[4/5] rounded-[var(--radius-lg)]" />
+      <div className="skeleton aspect-[var(--card-ratio)] rounded-[var(--radius-lg)]" />
       <div className="space-y-4 pt-2">
         <div className="skeleton h-6 w-32 rounded-full" />
         <div className="skeleton h-12 w-4/5" />

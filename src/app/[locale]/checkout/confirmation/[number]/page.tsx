@@ -58,7 +58,7 @@ export default async function ConfirmationPage({ params, searchParams }: { param
           <ul className="mt-4 divide-y divide-line">
             {order.items.map((i) => (
               <li key={i.id} className="flex gap-4 py-4 text-sm">
-                <div className="frame relative aspect-[4/5] w-14 shrink-0">{i.imageUrl && <Image src={i.imageUrl} alt="" fill sizes="56px" className="object-cover" />}</div>
+                <div className="frame relative aspect-[var(--card-ratio)] w-14 shrink-0">{i.imageUrl && <Image src={i.imageUrl} alt="" fill sizes="56px" className="object-cover" />}</div>
                 <div className="flex-1"><p>{i.name}</p>{i.variantTitle && <p className="text-xs text-muted">{i.variantTitle}</p>}<p className="text-xs text-muted">× {i.quantity}</p></div>
                 <p>{charge(i.total)}</p>
               </li>

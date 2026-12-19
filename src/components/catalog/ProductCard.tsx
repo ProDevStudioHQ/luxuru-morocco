@@ -46,14 +46,14 @@ export function ProductCard({ product: p, priority = false, sizes = "(min-width:
 
   return (
     <article className="group relative flex h-full flex-col rounded-[24px] bg-surface p-2.5 shadow-soft transition-shadow duration-500 hover:shadow-lift sm:p-3">
-      <div className="frame zoom-on-hover aspect-[4/5] rounded-[18px] bg-sand">
+      <div className="frame zoom-on-hover aspect-[var(--card-ratio)] rounded-[18px] bg-sand">
         <Link href={href} aria-label={p.name} className="absolute inset-0">
           {p.image && <Image src={p.image.url} alt={p.image.alt} fill sizes={sizes} priority={priority} className={`object-cover transition-opacity duration-700 ${p.hoverImage ? "group-hover:opacity-0" : ""}`} />}
           {p.hoverImage && <Image src={p.hoverImage.url} alt="" fill sizes={sizes} className="object-cover opacity-0 transition-opacity duration-700 group-hover:opacity-100" />}
         </Link>
         {badges.length > 0 && (
           <div className="pointer-events-none absolute start-2.5 top-2.5 flex flex-col items-start gap-1.5">
-            {badges.slice(0, 2).map((b) => <span key={b.label} className={b.cls}>{b.label}</span>)}
+            {badges.slice(0, 2).map((b, i) => <span key={b.label} className={`${b.cls} ${i ? "max-sm:hidden" : ""}`}>{b.label}</span>)}
           </div>
         )}
         <button type="button" onClick={() => toggleWish(p.id)} aria-pressed={inWish} aria-label={inWish ? dict.catalog.removeFromWishlist : dict.catalog.addToWishlist}

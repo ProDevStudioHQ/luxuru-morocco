@@ -24,7 +24,7 @@ export function LightPicker({ product }: { product: ProductCard }) {
   return (
     <div className="grid items-center gap-8 lg:grid-cols-[1.2fr_1fr] lg:gap-14">
       <figure className="relative">
-        <div className="frame relative aspect-[4/3] rounded-[28px] bg-night-2">
+        <div className="frame relative aspect-[var(--card-ratio)] rounded-[28px] bg-night-2">
           {product.image && <Image src={product.image.url} alt={product.image.alt} fill sizes="(min-width:1024px) 55vw, 100vw" className="object-cover" />}
           <div className="absolute inset-0 mix-blend-multiply transition-[background-color] duration-700" style={{ backgroundColor: h.tint }} aria-hidden />
           <div className="absolute inset-0 bg-night transition-opacity duration-700" style={{ opacity: h.dim }} aria-hidden />

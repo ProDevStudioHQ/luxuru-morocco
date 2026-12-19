@@ -1,3 +1,5 @@
+import { clampRatio, middleRatio } from "@/lib/photo-size";
+import { photoRatio } from "@/lib/services/photo-shape";
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -85,10 +87,11 @@ export async function HomeBlock({ block: b, locale, d, first }: { block: Block; 
 
   if (b.type === "photoText") {
     if (!b.imageUrl || (!title && !body)) return null;
+    const ratio = clampRatio((await photoRatio(b.imageUrl)) ?? 4 / 3);
     return (
       <section className={`container-lm ${top}`}>
         <Reveal className="grid items-center gap-8 lg:grid-cols-2 lg:gap-16">
-          <div className={`frame relative aspect-[4/3] rounded-[28px] ${b.layout === "end" ? "lg:order-2" : ""}`}><Image src={b.imageUrl} alt={title} fill sizes="(min-width:1024px) 50vw, 100vw" className="object-cover" /></div>
+          <div className={`frame relative rounded-[28px] ${b.layout === "end" ? "lg:order-2" : ""}`} style={{ aspectRatio: ratio }}><Image src={b.imageUrl} alt={title} fill sizes="(min-width:1024px) 50vw, 100vw" className="object-cover" /></div>
           <div>
             {heading}
             {body && <Markdown source={body} className="mt-4" />}
@@ -116,9 +119,10 @@ export async function HomeBlock({ block: b, locale, d, first }: { block: Block; 
 
   if (b.type === "offer") {
     if (!title || !b.until) return null;
+    const ratio = b.imageUrl ? clampRatio((await photoRatio(b.imageUrl)) ?? 4 / 3) : undefined;
     return (
       <Countdown until={b.until} className={`container-lm ${top}`} labels={[d.home.days, d.home.hours, d.home.minutes, d.home.seconds]} panel={`grid items-center gap-8 overflow-hidden rounded-[28px] p-7 sm:p-12 ${b.imageUrl ? "lg:grid-cols-2" : "text-center"} ${TONE[b.tone]}`}
-        image={b.imageUrl && <div className="relative aspect-[4/3] overflow-hidden rounded-[22px]"><Image src={b.imageUrl} alt="" fill sizes="(min-width:1024px) 45vw, 100vw" className="object-cover" /></div>}
+        image={b.imageUrl && <div className="relative overflow-hidden rounded-[22px]" style={{ aspectRatio: ratio }}><Image src={b.imageUrl} alt="" fill sizes="(min-width:1024px) 45vw, 100vw" className="object-cover" /></div>}
         after={<>
           {b.code && <p className="mt-6">{d.home.useCode} <strong className="ms-1 inline-block select-all rounded-lg border border-dashed border-current px-3 py-1 font-mono">{b.code}</strong></p>}
           {href && <div className="mt-7">{button(onDark ? "btn-solid-light" : "btn-primary")}</div>}
@@ -147,11 +151,13 @@ export async function HomeBlock({ block: b, locale, d, first }: { block: Block; 
 
   if (b.type === "photos") {
     if (!b.images.length) return null;
+    // One shape for all, so the rows stay straight: the usual shape of these photos.
+    const ratio = clampRatio(middleRatio(await Promise.all(b.images.map(photoRatio))) ?? 4 / 3);
     return (
       <section className={`container-lm ${top}`}>
         {(title || body) && <div className="mb-7 max-w-2xl">{heading}{body && <p className="mt-2 text-muted">{body}</p>}</div>}
         <ul className={`grid grid-cols-2 gap-3 sm:gap-4 ${b.images.length === 2 ? "" : b.images.length === 4 || b.images.length > 6 ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}>
-          {b.images.map((src, i) => <li key={src} className="frame relative aspect-[4/3] rounded-[20px]"><Image src={src} alt={title ? `${title} ${i + 1}` : ""} fill sizes="(min-width:1024px) 33vw, 50vw" className="object-cover" /></li>)}
+          {b.images.map((src, i) => <li key={src} className="frame relative rounded-[20px]" style={{ aspectRatio: ratio }}><Image src={src} alt={title ? `${title} ${i + 1}` : ""} fill sizes="(min-width:1024px) 33vw, 50vw" className="object-cover" /></li>)}
         </ul>
         {href && <div className="mt-6">{button("btn-primary")}</div>}
       </section>

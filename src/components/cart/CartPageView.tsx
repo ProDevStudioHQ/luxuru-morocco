@@ -28,7 +28,7 @@ export function CartPageView({ locale }: { locale: Locale }) {
         <ul className="divide-y divide-line border-y border-line lg:col-span-8">
           {cart.lines.map((l) => (
             <li key={l.id} className="grid grid-cols-[96px_1fr] gap-5 py-7 sm:grid-cols-[128px_1fr]">
-              <Link href={lp(locale, `/product/${l.slug}`)} className="frame aspect-[4/5]">{l.imageUrl && <Image src={l.imageUrl} alt={l.imageAlt} fill sizes="128px" className="object-cover" />}</Link>
+              <Link href={lp(locale, `/product/${l.slug}`)} className="frame aspect-[var(--card-ratio)]">{l.imageUrl && <Image src={l.imageUrl} alt={l.imageAlt} fill sizes="128px" className="object-cover" />}</Link>
               <div className="flex flex-col">
                 <div className="flex justify-between gap-4">
                   <div>

@@ -78,7 +78,7 @@ export function ProductRail({ products, label, categorySlug, total }: { products
         ))}
         {loading && Array.from({ length: 2 }, (_, i) => (
           <li key={`sk-${i}`} className="w-[72%] shrink-0 sm:w-[42%] md:w-[31%] lg:w-[23.5%]" aria-hidden>
-            <div className="skeleton aspect-[4/5] rounded-[24px]" />
+            <div className="skeleton aspect-[var(--card-ratio)] rounded-[24px]" />
           </li>
         ))}
       </ul>

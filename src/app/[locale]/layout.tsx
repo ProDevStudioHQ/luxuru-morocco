@@ -26,6 +26,7 @@ import { VisitTracker } from "@/components/layout/VisitTracker";
 import { JsonLd, organizationLd } from "@/lib/seo";
 import { countryOptions } from "@/lib/countries";
 import { themeCss } from "@/lib/theme";
+import { cardRatio } from "@/lib/services/photo-shape";
 
 const display = Bodoni_Moda({ subsets: ["latin"], weight: ["400", "500", "600"], style: ["normal", "italic"], variable: "--font-display", display: "swap" });
 const mono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-mono-face", display: "swap" });
@@ -58,10 +59,10 @@ export default async function LocaleLayout({ children, params }: { children: Rea
   const { locale: raw } = await params;
   if (!isLocale(raw)) notFound();
   const locale = raw as Locale;
-  const [dict, categories, currencies, display_, cart, wish, user, brand, wa, social, contact, theme, navigation, chat] = await Promise.all([
+  const [dict, categories, currencies, display_, cart, wish, user, brand, wa, social, contact, theme, navigation, chat, cards] = await Promise.all([
     getDictionary(locale), getCategoryTree(locale), listCurrencies(), getDisplayCurrency(), cartSnapshot(locale).catch(() => ({ count: 0, lines: [], subtotal: 0, discount: 0, coupon: null, freeShipping: false })),
     wishlistProductIds(), getCurrentUser(), getSetting("brand"), whatsappNumber(), getSetting("social"), getSetting("contact"),
-    getSetting("theme"), getSetting("navigation"), getSetting("chat"),
+    getSetting("theme"), getSetting("navigation"), getSetting("chat"), cardRatio(),
   ]);
   // Colours and menu are managed in the dashboard (Settings "theme" / "navigation").
   const css = themeCss(theme);
@@ -76,7 +77,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
   const navCats = categories.filter((c) => !hidden.has(c.slug)).map((c) => ({ slug: c.slug, name: c.name, imageUrl: c.imageUrl, children: c.children.map((x) => ({ slug: x.slug, name: x.name, imageUrl: x.imageUrl })) }));
 
   return (
-    <html lang={locale} dir={dir(locale)} className={`${display.variable} ${body.variable} ${mono.variable} ${arDisplay.variable} ${arBody.variable}`} suppressHydrationWarning>
+    <html lang={locale} dir={dir(locale)} style={{ "--card-ratio": cards } as React.CSSProperties} className={`${display.variable} ${body.variable} ${mono.variable} ${arDisplay.variable} ${arBody.variable}`} suppressHydrationWarning>
       <head>
         {/* Theme before first paint (no flash). Static string, no user input. */}
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />

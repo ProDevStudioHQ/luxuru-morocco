@@ -8,15 +8,15 @@ import { useShop } from "@/components/layout/ShopProvider";
 
 export type GalleryItem = { url: string; alt: string; kind: "PRODUCT" | "LIFESTYLE" | "DETAIL" | "VIDEO"; width?: number | null; height?: number | null };
 
-function Media({ item, sizes, priority, zoom }: { item: GalleryItem; sizes: string; priority?: boolean; zoom?: { x: number; y: number } | null }) {
+function Media({ item, sizes, priority, zoom, onShape }: { item: GalleryItem; sizes: string; priority?: boolean; zoom?: { x: number; y: number } | null; onShape?: (w: number, h: number) => void }) {
   if (item.kind === "VIDEO") {
     const v = videoEmbed(item.url);
     return v.type === "iframe"
       ? <iframe src={v.src} title={item.alt} className="absolute inset-0 size-full" allow="autoplay; fullscreen; picture-in-picture" allowFullScreen loading="lazy" />
-      : <video src={v.src} className="absolute inset-0 size-full bg-night object-contain" controls playsInline preload="metadata" aria-label={item.alt} />;
+      : <video src={v.src} className="absolute inset-0 size-full bg-night object-contain" controls playsInline preload="metadata" aria-label={item.alt} onLoadedMetadata={(e) => onShape?.(e.currentTarget.videoWidth, e.currentTarget.videoHeight)} />;
   }
   return (
-    <Image src={item.url} alt={item.alt} fill sizes={sizes} priority={priority}
+    <Image src={item.url} alt={item.alt} fill sizes={sizes} priority={priority} onLoad={(e) => onShape?.(e.currentTarget.naturalWidth, e.currentTarget.naturalHeight)}
       className="object-cover transition-transform duration-300"
       style={zoom ? { transform: "scale(2)", transformOrigin: `${zoom.x}% ${zoom.y}%` } : undefined} />
   );
@@ -40,6 +40,8 @@ export function Gallery({ items }: { items: GalleryItem[] }) {
   const [zoom, setZoom] = useState<{ x: number; y: number } | null>(null);
   const [full, setFull] = useState(false);
   const touch = useRef<number | null>(null);
+  // The frame takes the shape of the photo or video, so it is shown whole without bars.
+  const [seen, setSeen] = useState<Record<string, number>>({});
   const count = items.length;
   const go = useCallback((d: number) => { setZoom(null); setIndex((i) => (i + d + count) % count); }, [count]);
 
@@ -58,6 +60,7 @@ export function Gallery({ items }: { items: GalleryItem[] }) {
 
   if (!count) return <div className="frame aspect-[4/5]" />;
   const current = items[index];
+  const shape = Math.min(2, Math.max(0.66, seen[current.url] ?? (current.width && current.height ? current.width / current.height : current.kind === "VIDEO" ? 16 / 9 : 0.8)));
   const firstVideo = items.findIndex((it) => it.kind === "VIDEO");
   const firstPhoto = items.findIndex((it) => it.kind !== "VIDEO");
   const photoCount = items.filter((it) => it.kind !== "VIDEO").length;
@@ -76,11 +79,11 @@ export function Gallery({ items }: { items: GalleryItem[] }) {
     <div className="lg:grid lg:grid-cols-[88px_1fr] lg:gap-5">
       {/* Thumbnails */}
       {count > 1 && (
-        <ul className="scrollbar-none order-2 mt-3 flex gap-2 overflow-x-auto lg:order-none lg:mt-0 lg:max-h-[calc(100vh-10rem)] lg:flex-col lg:overflow-y-auto" aria-label="Thumbnails">
+        <ul className="scrollbar-none order-2 mb-3 flex gap-2 overflow-x-auto lg:order-none lg:mb-0 lg:max-h-[calc(100vh-10rem)] lg:flex-col lg:overflow-y-auto" aria-label="Thumbnails">
           {items.map((it, i) => (
             <li key={`${it.url}-${i}`} className="shrink-0">
               <button type="button" onClick={() => { setIndex(i); setZoom(null); }} aria-label={`${i + 1} / ${count}`} aria-current={i === index}
-                className={`frame relative block aspect-[4/5] w-18 rounded-xl transition-opacity lg:w-full ${i === index ? "ring-2 ring-primary ring-offset-2 ring-offset-surface" : "opacity-70 hover:opacity-100"}`}>
+                className={`frame relative block aspect-[var(--card-ratio)] w-18 rounded-xl transition-opacity lg:w-full ${i === index ? "ring-2 ring-primary ring-offset-2 ring-offset-surface" : "opacity-70 hover:opacity-100"}`}>
                 {it.kind === "VIDEO" ? <VideoThumb url={it.url} label={dict.product.video} />
                   : <Image src={it.url} alt="" fill sizes="88px" className="object-cover" />}
               </button>
@@ -92,7 +95,8 @@ export function Gallery({ items }: { items: GalleryItem[] }) {
       {/* Main stage */}
       <div className="relative" {...swipe}>
         <div
-          className={`frame aspect-[4/5] rounded-[var(--radius-md)] ${current.kind !== "VIDEO" ? "cursor-zoom-in" : ""}`}
+          style={{ aspectRatio: shape }}
+          className={`frame rounded-[var(--radius-md)] ${current.kind !== "VIDEO" ? "cursor-zoom-in" : ""}`}
           onMouseMove={(e) => { if (!zoom || current.kind === "VIDEO") return; const r = e.currentTarget.getBoundingClientRect(); setZoom({ x: ((e.clientX - r.left) / r.width) * 100, y: ((e.clientY - r.top) / r.height) * 100 }); }}
           onClick={(e) => { if (current.kind === "VIDEO") return; if (window.matchMedia("(hover: none)").matches) return setFull(true); const r = e.currentTarget.getBoundingClientRect(); setZoom(zoom ? null : { x: ((e.clientX - r.left) / r.width) * 100, y: ((e.clientY - r.top) / r.height) * 100 }); }}
           onMouseLeave={() => setZoom(null)}
@@ -101,7 +105,7 @@ export function Gallery({ items }: { items: GalleryItem[] }) {
           tabIndex={current.kind !== "VIDEO" ? 0 : undefined}
           onKeyDown={(e) => { if (e.key === "Enter") setFull(true); }}
         >
-          <Media item={current} sizes="(min-width:1024px) 55vw, 100vw" priority={index === 0} zoom={zoom} />
+          <Media item={current} sizes="(min-width:1024px) 55vw, 100vw" priority={index === 0} zoom={zoom} onShape={(w, h) => { if (w && h) setSeen((m) => (m[current.url] === w / h ? m : { ...m, [current.url]: w / h })); }} />
         </div>
         <div className="pointer-events-none absolute inset-x-3 bottom-3 flex items-center justify-between">
           {count > 1 ? (
