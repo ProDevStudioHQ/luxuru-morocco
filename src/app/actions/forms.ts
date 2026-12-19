@@ -61,6 +61,7 @@ export async function submitContact(_: FormState, fd: FormData): Promise<FormSta
   return { ok: true, message: d.contact.sent };
 }
 
+const SIZE_FIELDS = ["Width", "Depth", "Height", "Diameter"] as const;
 const quoteSchema = z.object({
   name: z.string().trim().min(2).max(120),
   email: z.email().max(200),
@@ -78,6 +79,14 @@ export async function submitQuote(_: FormState, fd: FormData): Promise<FormState
   if (isBot(fd)) return { ok: true, message: d.product.quoteSent };
   if (!rateLimit(await ipKey("quote"), 5, 600_000).ok) return { ok: false, message: d.common.tooManyRequests };
   const raw = Object.fromEntries([...fd.entries()].filter(([k]) => k in quoteSchema.shape).map(([k, v]) => [k, String(v) || undefined]));
+  // "Need another size?" on a product page: the sizes are the request, so a message is optional.
+  if (fd.get("customSize") === "1") {
+    const sizes = SIZE_FIELDS.map((k) => [k, String(fd.get(`opt_${k} (cm)`) ?? "").trim().replace(",", ".")] as const).filter(([, v]) => v);
+    if (!sizes.length || sizes.some(([, v]) => !/^\d{1,4}(\.\d)?$/.test(v) || Number(v) < 1 || Number(v) > 1000)) return { ok: false, message: d.product.sizeNeeded };
+    const p = raw.productId ? await db.product.findFirst({ where: { id: raw.productId, status: "PUBLISHED" }, select: { allowCustomSize: true } }) : null;
+    if (!p?.allowCustomSize) return { ok: false, message: d.common.errorGeneric };
+    raw.message = [`Custom size: ${sizes.map(([k, v]) => `${k} ${v} cm`).join(", ")}`, raw.message].filter(Boolean).join("\n\n");
+  }
   const parsed = quoteSchema.safeParse(raw);
   if (!parsed.success) return { ok: false, errors: Object.fromEntries(parsed.error.issues.map((i) => [String(i.path[0]), d.common.required])) };
   const options: Record<string, string> = {};

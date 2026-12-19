@@ -30,9 +30,11 @@ export type AnnouncementSettings = {
   showEmail: boolean; showPhone: boolean; showSocial: boolean;
 };
 /** Footer blocks that can be switched off, and an optional note above the legal bar. */
+/** Floating contact buttons. WhatsApp also needs a number (Settings "contact"). */
+export type ChatSettings = { enabled: boolean; showWhatsapp: boolean; welcome: L };
 export type FooterSettings = { showNewsletter: boolean; showTrade: boolean; showContact: boolean; showHelp: boolean; showSocial: boolean; showPayments: boolean; note: L };
-/** Homepage blocks that can be hidden (the hero always shows). */
-export const HOME_SECTIONS = ["craft", "why", "how", "rooms", "featured", "rails", "trade", "reviews", "faq", "social", "cta"] as const;
+/** Homepage blocks in default order; they can be hidden and reordered (the hero always comes first). `promo` shows when promo.enabled. */
+export const HOME_SECTIONS = ["craft", "why", "how", "rooms", "featured", "rails", "promo", "trade", "reviews", "faq", "social", "cta"] as const;
 export type HomeSection = (typeof HOME_SECTIONS)[number];
 /** Brand colours as #rrggbb; empty = design default. Applied as CSS variables on every page. */
 export type ThemeSettings = { primary: string; accent: string; night: string; background: string; surface: string; ink: string };
@@ -41,7 +43,18 @@ export type NavigationSettings = { hiddenCategorySlugs: string[]; links: { label
 export type HomeCollectionCard = { categorySlug: string; title: L; description: L; imageUrl: string };
 export type HomepageSettings = {
   hiddenSections: string[];
-  hero: { imageUrl: string; imageAlt: L; eyebrow: L; title: L; subtitle: L; secondary: L; primaryHref: string; secondaryHref: string; primaryLabel: L; secondaryLabel: L };
+  /** Block order chosen in the dashboard; blocks missing from it follow in the default order. */
+  sectionOrder: string[];
+  /** Up to 6 categories for the home page, in order, each with up to 4 chosen products ("" = filled automatically). Empty = the first 6. */
+  categories: { slug: string; productSlugs: string[] }[];
+  /** Questions & answers (markdown-lite answers). Empty = the built-in texts. */
+  faq: { q: L; a: L }[];
+  hero: {
+    /** More photos after imageUrl: the hero becomes a slideshow. */
+    slides: string[];
+    /** Seconds each photo stays (2–30). */
+    slideSeconds: number;
+    imageUrl: string; imageAlt: L; eyebrow: L; title: L; subtitle: L; secondary: L; primaryHref: string; secondaryHref: string; primaryLabel: L; secondaryLabel: L };
   collections: HomeCollectionCard[];
   featuredProductSlugs: string[];
   craft: { title: L; body: L; imageUrl: string; imageAlt: L; details: { title: L; body: L }[] };
@@ -70,6 +83,7 @@ export type SettingsMap = {
   social: SocialSettings;
   announcement: AnnouncementSettings;
   footer: FooterSettings;
+  chat: ChatSettings;
   theme: ThemeSettings;
   navigation: NavigationSettings;
   homepage: HomepageSettings;
@@ -105,12 +119,14 @@ export const DEFAULT_SETTINGS: SettingsMap = {
     background: "", textColor: "", showLinks: true, showSwitchers: true,
     showEmail: false, showPhone: false, showSocial: false,
   },
+  chat: { enabled: true, showWhatsapp: true, welcome: L3("", "", "") },
   footer: { showNewsletter: true, showTrade: true, showContact: true, showHelp: true, showSocial: true, showPayments: true, note: L3("", "", "") },
   theme: { primary: "", accent: "", night: "", background: "", surface: "", ink: "" },
   navigation: { hiddenCategorySlugs: [], links: [], showContact: true, showShop: true },
   homepage: {
-    hiddenSections: [],
+    hiddenSections: [], sectionOrder: [], categories: [], faq: [],
     hero: {
+      slides: [], slideSeconds: 5,
       imageUrl: "/images/hero-office-mosaic-desk.jpg",
       imageAlt: L3(
         "Walnut executive desk with a wood and coloured mosaic inlay, matching round side table and leather armchairs in a bright office",

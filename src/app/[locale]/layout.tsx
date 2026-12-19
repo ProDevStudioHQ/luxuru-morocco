@@ -17,7 +17,7 @@ import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { AnnouncementBar } from "@/components/layout/AnnouncementBar";
 import { CartDrawer } from "@/components/cart/CartDrawer";
-import { WhatsAppButton } from "@/components/layout/WhatsAppButton";
+import { ChatDock } from "@/components/layout/ChatDock";
 import { ScrollExtras } from "@/components/layout/ScrollExtras";
 import { themeScript } from "@/components/layout/ThemeToggle";
 import { Effects } from "@/components/ui/Effects";
@@ -57,10 +57,10 @@ export default async function LocaleLayout({ children, params }: { children: Rea
   const { locale: raw } = await params;
   if (!isLocale(raw)) notFound();
   const locale = raw as Locale;
-  const [dict, categories, currencies, display_, cart, wish, user, brand, wa, social, contact, theme, navigation] = await Promise.all([
+  const [dict, categories, currencies, display_, cart, wish, user, brand, wa, social, contact, theme, navigation, chat] = await Promise.all([
     getDictionary(locale), getCategoryTree(locale), listCurrencies(), getDisplayCurrency(), cartSnapshot(locale).catch(() => ({ count: 0, lines: [], subtotal: 0, discount: 0, coupon: null, freeShipping: false })),
     wishlistProductIds(), getCurrentUser(), getSetting("brand"), whatsappNumber(), getSetting("social"), getSetting("contact"),
-    getSetting("theme"), getSetting("navigation"),
+    getSetting("theme"), getSetting("navigation"), getSetting("chat"),
   ]);
   // Colours and menu are managed in the dashboard (Settings "theme" / "navigation").
   const css = themeCss(theme);
@@ -69,6 +69,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
     .filter((l) => l.href && (l.href.startsWith("/") || /^https:\/\//.test(l.href)))
     .map((l) => ({ label: tr(l.label, locale), href: l.href.startsWith("/") ? `/${locale}${l.href === "/" ? "" : l.href}` : l.href }))
     .filter((l) => l.label);
+  const waIcon = chat.showWhatsapp ? wa : null;
   const money = moneyContext(display_, decimalsFor(env.baseCurrency));
   const cur = currencies.map((c) => ({ code: c.code, name: c.name }));
   const navCats = categories.filter((c) => !hidden.has(c.slug)).map((c) => ({ slug: c.slug, name: c.name, imageUrl: c.imageUrl, children: c.children.map((x) => ({ slug: x.slug, name: x.name, imageUrl: x.imageUrl })) }));
@@ -91,9 +92,9 @@ export default async function LocaleLayout({ children, params }: { children: Rea
           <Footer locale={locale} dict={dict} categories={categories} currencies={cur} />
           <CartDrawer />
           <Toasts />
-          <ScrollExtras />
+          <ScrollExtras stacked={Number(chat.enabled) + Number(!!waIcon)} />
           <Effects />
-          {wa && <WhatsAppButton number={wa} />}
+          <ChatDock chat={chat.enabled} whatsapp={waIcon} welcome={tr(chat.welcome, locale)} brand={brand.name} />
           <CookieConsent />
         </ShopProvider>
       </body>

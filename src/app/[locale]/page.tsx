@@ -1,17 +1,19 @@
 import type { Metadata } from "next";
-import { Fragment, type CSSProperties } from "react";
+import { Fragment, type CSSProperties, type ReactNode } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { isLocale, lp, fmt, type Locale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n";
-import { getSetting, tr, type HomeSection } from "@/lib/services/settings";
+import { getSetting, tr, HOME_SECTIONS, type HomeSection } from "@/lib/services/settings";
 import { categoryProductCounts, getCategoryTree, homeShelves, latestReviews, listProducts, productsBySlugs, type ProductCard } from "@/lib/services/catalog";
 import { alternates } from "@/lib/seo";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { ProductTabs } from "@/components/home/ProductTabs";
-import { ProductRail } from "@/components/home/ProductRail";
+import { ProductGrid } from "@/components/catalog/ProductCard";
 import { CategoryBento } from "@/components/catalog/CategoryBento";
+import { HeroSlides } from "@/components/home/HeroSlides";
+import { Markdown } from "@/components/ui/Markdown";
 import { Reveal } from "@/components/home/Reveal";
 
 export const revalidate = 300;
@@ -42,6 +44,8 @@ const HOW = [
   { key: "how3", icon: "lock" },
   { key: "how4", icon: "truck" },
 ] as const satisfies readonly { key: string; icon: IconName }[];
+/** Categories on the home page, and products shown for each. */
+const HOME_CATEGORIES = 6, PER_CATEGORY = 4;
 const FAQ = [1, 2, 3, 4, 5, 6] as const;
 /** Gradient icon tiles (decorative; icons are aria-hidden). */
 const TONES = [
@@ -73,57 +77,43 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const h = home.hero;
   // Blocks switched off in the dashboard (Home page → Sections).
   const off = new Set(home.hiddenSections);
-  const show = (k: HomeSection) => !off.has(k);
+  const show = (k: HomeSection) => (k === "promo" ? home.promo.enabled && !!tr(home.promo.title, locale) : !off.has(k));
+  const known = home.sectionOrder.filter((k, i, all): k is HomeSection => (HOME_SECTIONS as readonly string[]).includes(k) && all.indexOf(k) === i);
+  const order = [...known, ...HOME_SECTIONS.filter((k) => !known.includes(k))].filter(show);
+  const before = (k: HomeSection) => order[order.indexOf(k) - 1];
   const tree = await getCategoryTree(locale).catch(() => []);
-  const rooms = tree;
   const counts = await categoryProductCounts();
 
-  const railFor = async (slug: string) => {
-    const cat = tree.find((c) => c.slug === slug);
-    if (!cat) return null;
-    const r = await listProducts({ categorySlug: slug, sort: "featured", pageSize: 8 }, locale).catch(() => null);
-    return r && r.items.length ? { cat, items: r.items, total: r.total } : null;
+  // Chosen in the dashboard (order and products); otherwise the first six main categories.
+  const chosen = home.categories.map((c) => ({ cat: tree.find((t) => t.slug === c.slug), slugs: c.productSlugs })).filter((c): c is { cat: (typeof tree)[number]; slugs: string[] } => !!c.cat);
+  const homeCats = (chosen.length ? chosen : tree.map((cat) => ({ cat, slugs: [] as string[] }))).slice(0, HOME_CATEGORIES);
+  const rooms = homeCats.map((c) => c.cat);
+  const railFor = async ({ cat, slugs }: (typeof homeCats)[number]) => {
+    if (!counts[cat.slug]) return null;
+    try {
+      const [picked, auto] = await Promise.all([
+        productsBySlugs(slugs.filter(Boolean), locale),
+        listProducts({ categorySlug: cat.slug, sort: "featured", pageSize: PER_CATEGORY * 2 }, locale),
+      ]);
+      // Each chosen product keeps its place; empty places take the category's next products.
+      const rest = auto.items.filter((x) => !picked.some((y) => y.id === x.id));
+      const items = Array.from({ length: PER_CATEGORY }, (_, i) => picked.find((x) => x.slug === slugs[i]) ?? rest.shift()).filter((x): x is ProductCard => !!x);
+      return items.length ? { cat, items, total: auto.total } : null;
+    } catch {
+      return null;
+    }
   };
-  // Product rows: every top-level category that has products, in menu order.
-  const railSlugs = tree.filter((c) => counts[c.slug]).map((c) => c.slug);
-  const rails = (await Promise.all(railSlugs.map(railFor))).filter(Boolean) as { cat: (typeof tree)[number]; items: ProductCard[]; total: number }[];
+  const rails = (await Promise.all(homeCats.map(railFor))).filter((r) => r !== null);
+  const photos = [...new Set([h.imageUrl, ...h.slides])].filter(Boolean);
+  const faq = home.faq.map((x) => ({ q: tr(x.q, locale), a: tr(x.a, locale) })).filter((x) => x.q && x.a);
   const reviews = await latestReviews(locale).catch(() => []);
   const words = tr(h.title, locale).split(/\s+/).filter(Boolean);
   const gradFrom = words.length > 1 ? words.length - 1 : words.length;
 
-  return (
-    <>
-      {/* Hero: its own block under the menu bar. The whole photo is shown uncropped (any aspect ratio: object-contain
-          over a blurred copy of itself), with the headline beside it on desktop and below it on phones — no text on the photo. */}
-      <section className="container-lm pt-3 sm:pt-5" aria-labelledby="hero-title">
-        <div className="grid items-center gap-7 lg:grid-cols-[minmax(0,0.82fr)_minmax(0,1.18fr)] lg:gap-14">
-          <figure className="relative aspect-[4/3] overflow-hidden rounded-[22px] bg-night shadow-lift sm:rounded-[28px] lg:order-2">
-            <Image src={h.imageUrl} alt="" aria-hidden fill sizes="(min-width:1024px) 40vw, 60vw" quality={40} className="scale-110 object-cover opacity-60 blur-2xl" />
-            <Image src={h.imageUrl} alt={tr(h.imageAlt, locale)} fill priority quality={90} sizes="(min-width:1400px) 820px, (min-width:1024px) 58vw, 100vw" className="object-contain" />
-          </figure>
-          <div className="lg:order-1">
-            {tr(h.eyebrow, locale) && <p className="eyebrow animate-rise">{tr(h.eyebrow, locale)}</p>}
-            <h1 id="hero-title" className="display mt-3 text-balance">
-              {words.map((w, i) => (
-                <Fragment key={i}>
-                  <span className={`word-rise ${i >= gradFrom ? "accent-word-ink" : ""}`} style={{ "--d": `${140 + i * 80}ms` } as CSSProperties}>{w}</span>
-                  {i < words.length - 1 ? " " : ""}
-                </Fragment>
-              ))}
-            </h1>
-            <p className="mt-5 max-w-xl animate-rise text-[1.0625rem] leading-relaxed text-muted sm:text-lg" style={{ animationDelay: `${220 + words.length * 80}ms` }}>{tr(h.subtitle, locale)}</p>
-            <div className="mt-8 flex animate-rise flex-wrap gap-3" style={{ animationDelay: `${340 + words.length * 80}ms` }}>
-              <Link href={safeHref(locale, h.primaryHref)} className="magnetic btn-primary transition-transform">{tr(h.primaryLabel, locale)}<Icon name="arrowRight" size={16} className="flip-rtl" /></Link>
-              <Link href={safeHref(locale, h.secondaryHref)} className="btn-outline">{tr(h.secondaryLabel, locale)}</Link>
-            </div>
-            {tr(h.secondary, locale) && <p className="mt-8 font-mono text-xs leading-relaxed text-muted animate-rise" style={{ animationDelay: `${460 + words.length * 80}ms` }}>{tr(h.secondary, locale)}</p>}
-          </div>
-        </div>
-      </section>
-
-      {/* About the company — admin-editable story (Homepage → Craft) + the four "why" points (Homepage → Why) */}
-      {(show("craft") || show("why")) && <section className="container-lm pt-16 sm:pt-24" aria-label={show("craft") ? undefined : d.home.aboutEyebrow} aria-labelledby={show("craft") ? "craft-title" : undefined}>
-        {show("craft") && <div className="bg-night-glow relative isolate overflow-hidden rounded-[32px] text-white">
+  // Blocks below the hero; the dashboard decides which ones show and in what order.
+  const blocks: Record<HomeSection, ReactNode> = {
+      craft: show("craft") && <section className="container-lm pt-16 sm:pt-24" aria-labelledby="craft-title">
+        <div className="bg-night-glow relative isolate overflow-hidden rounded-[32px] text-white">
         <div className="aurora opacity-60" aria-hidden />
         <div className="grid items-center gap-10 p-4 pb-10 sm:p-6 sm:pb-12 lg:grid-cols-2 lg:gap-16 lg:pb-6">
           <Reveal>
@@ -147,8 +137,11 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             <Link href={lp(locale, "/about")} className="btn-solid-light mt-8">{d.home.heroCtaSecondary}<Icon name="arrowRight" size={16} className="flip-rtl" /></Link>
           </Reveal>
         </div>
-        </div>}
-        {show("why") && home.why.length > 0 && (
+        </div>
+      </section>,
+
+      why: show("why") && home.why.length > 0 && (
+        <section className={`container-lm ${before("why") === "craft" ? "" : "pt-16 sm:pt-24"}`} aria-label={d.home.whyEyebrow}>
           <Reveal as="ul" stagger className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {home.why.slice(0, 4).map((w, i) => (
               <li key={i} className="spotlight lift rounded-[24px] border border-line bg-surface p-5 sm:p-6">
@@ -158,11 +151,10 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               </li>
             ))}
           </Reveal>
-        )}
-      </section>}
+        </section>
+      ),
 
-      {/* How we work — sticky intro, steps scroll past */}
-      {show("how") && <section className="container-lm pt-20 sm:pt-28" aria-labelledby="how-title">
+      how: show("how") && <section className="container-lm pt-20 sm:pt-28" aria-labelledby="how-title">
         <div className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
           <div className="lg:sticky lg:top-40 lg:self-start">
             <p className="eyebrow">{d.home.howEyebrow}</p>
@@ -189,10 +181,9 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             ))}
           </ol>
         </div>
-      </section>}
+      </section>,
 
-      {/* Shop by room — every published top-level category, live product counts */}
-      {show("rooms") && rooms.length > 0 && (
+      rooms: show("rooms") && rooms.length > 0 && (
         <section className="container-lm pt-20 sm:pt-28" aria-labelledby="rooms-title">
           <Reveal className="mb-8 flex flex-wrap items-end justify-between gap-4 sm:mb-10">
             <div>
@@ -203,10 +194,9 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           </Reveal>
           <CategoryBento categories={rooms} counts={counts} locale={locale} d={d} mobile="carousel" />
         </section>
-      )}
+      ),
 
-      {/* E — Featured products */}
-      {show("featured") && tabs.length > 0 && (
+      featured: show("featured") && tabs.length > 0 && (
         <section className="container-lm pt-20 sm:pt-28" aria-labelledby="featured-title">
           <div className="mb-6 flex items-end justify-between gap-4">
             <div>
@@ -218,10 +208,9 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           <ProductTabs tabs={tabs} />
           <div className="mt-10 text-center sm:hidden"><Link href={lp(locale, "/shop")} className="btn-outline">{d.common.explore}</Link></div>
         </section>
-      )}
+      ),
 
-      {/* Product rows — one per category that has products */}
-      {show("rails") && rails.map(({ cat, items, total }, i) => (
+      rails: show("rails") && rails.map(({ cat, items, total }, i) => (
         <section key={cat.slug} className={`container-lm ${i === 0 ? "pt-20 sm:pt-28" : "pt-14 sm:pt-20"}`} aria-labelledby={`rail-${cat.slug}`}>
           <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
             <div className="flex items-center gap-4">
@@ -233,12 +222,11 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             </div>
             <Link href={lp(locale, `/shop/${cat.slug}`)} className="btn-outline btn-sm">{d.nav.viewAll}<Icon name="arrowRight" size={15} className="flip-rtl" /></Link>
           </div>
-          <ProductRail products={items} label={cat.name} categorySlug={cat.slug} total={total} />
+          <ProductGrid products={items} cols="lg:grid-cols-4" />
         </section>
-      ))}
+      )),
 
-      {/* Promotional banner (CMS-controlled) */}
-      {home.promo.enabled && tr(home.promo.title, locale) && (
+      promo: show("promo") && (
         <section className="container-lm pt-16 sm:pt-24">
           <Link href={safeHref(locale, home.promo.href || "/shop")} className="group relative isolate block overflow-hidden rounded-[var(--radius-lg)] bg-[linear-gradient(110deg,#8f4122,#e3a03c_55%,#6b5a3e)] text-white shadow-glow">
             {home.promo.imageUrl && <Image src={home.promo.imageUrl} alt="" fill sizes="100vw" className="object-cover opacity-35 transition-transform duration-700 group-hover:scale-105" />}
@@ -251,10 +239,9 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             </div>
           </Link>
         </section>
-      )}
+      ),
 
-      {/* B2C / B2B — two ways to buy */}
-      {show("trade") && <section className="container-lm pt-20 sm:pt-28" aria-label={`${d.trade.forHome} · ${d.trade.forPros}`}>
+      trade: show("trade") && <section className="container-lm pt-20 sm:pt-28" aria-label={`${d.trade.forHome} · ${d.trade.forPros}`}>
         <Reveal stagger as="ul" className="grid gap-4 md:grid-cols-2">
           <li>
             <Link href={lp(locale, "/categories")} className="group lift flex h-full flex-col rounded-[28px] border border-line bg-surface p-7 sm:p-9">
@@ -275,10 +262,9 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             </Link>
           </li>
         </Reveal>
-      </section>}
+      </section>,
 
-      {/* Testimonials — real approved reviews only; hidden until there are at least three */}
-      {show("reviews") && reviews.length >= 3 && (
+      reviews: show("reviews") && reviews.length >= 3 && (
         <section className="pt-20 sm:pt-28" aria-labelledby="reviews-title">
           <Reveal className="container-lm mb-8 max-w-2xl">
             <p className="eyebrow">{d.home.reviewsEyebrow}</p>
@@ -305,10 +291,9 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             ))}
           </div>
         </section>
-      )}
+      ),
 
-      {/* FAQ — answers before purchase */}
-      {show("faq") && <section className="container-lm pt-20 sm:pt-28" aria-labelledby="faq-title">
+      faq: show("faq") && <section className="container-lm pt-20 sm:pt-28" aria-labelledby="faq-title">
         <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
           <div className="lg:sticky lg:top-40 lg:self-start">
             <p className="eyebrow">{d.home.faqEyebrow}</p>
@@ -321,25 +306,20 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             </div>
           </div>
           <div className="space-y-3">
-            {FAQ.map((n) => (
-              <details key={n} className="faq group rounded-[22px] border border-tint-deep bg-tint px-5 transition-[background-color,box-shadow] open:bg-surface open:shadow-soft sm:px-6" open={n === 1}>
+            {(faq.length ? faq : FAQ.map((n) => ({ q: d.home[`faq${n}Q`], a: `${d.home[`faq${n}A`]}${n === 5 ? ` [${d.footer.trackOrder}](${lp(locale, "/track-order")})` : n === 6 ? ` [${d.footer.returns}](${lp(locale, "/pages/returns")})` : ""}` }))).map((x, i) => (
+              <details key={i} className="faq group rounded-[22px] border border-tint-deep bg-tint px-5 transition-[background-color,box-shadow] open:bg-surface open:shadow-soft sm:px-6" open={i === 0}>
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-base font-semibold sm:text-lg [&::-webkit-details-marker]:hidden">
-                  {d.home[`faq${n}Q`]}
+                  {x.q}
                   <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary text-on-primary transition-transform duration-300 group-open:rotate-45"><Icon name="plus" size={15} /></span>
                 </summary>
-                <p className="-mt-1 pb-5 leading-relaxed text-muted">
-                  {d.home[`faq${n}A`]}
-                  {n === 6 && <> <Link href={lp(locale, "/pages/returns")} className="link">{d.footer.returns}</Link></>}
-                  {n === 5 && <> <Link href={lp(locale, "/track-order")} className="link">{d.footer.trackOrder}</Link></>}
-                </p>
+                <Markdown source={x.a} className="-mt-1 pb-5 text-muted" />
               </details>
             ))}
           </div>
         </div>
-      </section>}
+      </section>,
 
-      {/* I — Social gallery */}
-      {show("social") && home.social.length > 0 && (
+      social: show("social") && home.social.length > 0 && (
         <section className="container-lm py-16 sm:py-24" aria-labelledby="social-title">
           <div className="mb-6 flex items-end justify-between gap-4">
             <h2 id="social-title" className="h2">{d.home.socialTitle}</h2>
@@ -357,10 +337,9 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             })}
           </ul>
         </section>
-      )}
+      ),
 
-      {/* Final call to action (newsletter signup lives in the footer) */}
-      {show("cta") ? <section className={`container-lm pb-16 sm:pb-24 ${show("social") && home.social.length > 0 ? "" : "pt-20 sm:pt-28"}`} aria-labelledby="cta-title">
+      cta: show("cta") && <section className={`container-lm pb-16 sm:pb-24 ${before("cta") === "social" && home.social.length > 0 ? "" : "pt-20 sm:pt-28"}`} aria-labelledby="cta-title">
         <div className="bg-night-glow grain relative isolate overflow-hidden rounded-[36px] px-6 py-16 text-center text-white sm:px-12 sm:py-24">
           <div className="pointer-events-none absolute left-1/2 top-0 -z-10 size-[36rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/25 blur-3xl" aria-hidden />
           <p className="eyebrow text-glow">{d.home.ctaEyebrow}</p>
@@ -371,7 +350,38 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             <Link href={lp(locale, "/contact")} className="btn-light"><Icon name="mail" size={16} />{d.home.ctaTalk}</Link>
           </div>
         </div>
-      </section> : <div className="pb-16 sm:pb-24" aria-hidden />}
+      </section>,
+  };
+
+  return (
+    <>
+      {/* Hero: its own block under the menu bar. The whole photo is shown uncropped (any aspect ratio: object-contain
+          over a blurred copy of itself), with the headline beside it on desktop and below it on phones — no text on the photo. */}
+      <section className="container-lm pt-3 sm:pt-5" aria-labelledby="hero-title">
+        <div className="grid items-center gap-7 lg:grid-cols-[minmax(0,0.82fr)_minmax(0,1.18fr)] lg:gap-14">
+          <HeroSlides photos={photos} alt={tr(h.imageAlt, locale)} seconds={Math.min(30, Math.max(2, Number(h.slideSeconds) || 5))} />
+          <div className="lg:order-1">
+            {tr(h.eyebrow, locale) && <p className="eyebrow animate-rise">{tr(h.eyebrow, locale)}</p>}
+            <h1 id="hero-title" className="display mt-3 text-balance">
+              {words.map((w, i) => (
+                <Fragment key={i}>
+                  <span className={`word-rise ${i >= gradFrom ? "accent-word-ink" : ""}`} style={{ "--d": `${140 + i * 80}ms` } as CSSProperties}>{w}</span>
+                  {i < words.length - 1 ? " " : ""}
+                </Fragment>
+              ))}
+            </h1>
+            <p className="mt-5 max-w-xl animate-rise text-[1.0625rem] leading-relaxed text-muted sm:text-lg" style={{ animationDelay: `${220 + words.length * 80}ms` }}>{tr(h.subtitle, locale)}</p>
+            <div className="mt-8 flex animate-rise flex-wrap gap-3" style={{ animationDelay: `${340 + words.length * 80}ms` }}>
+              <Link href={safeHref(locale, h.primaryHref)} className="magnetic btn-primary transition-transform">{tr(h.primaryLabel, locale)}<Icon name="arrowRight" size={16} className="flip-rtl" /></Link>
+              <Link href={safeHref(locale, h.secondaryHref)} className="btn-outline">{tr(h.secondaryLabel, locale)}</Link>
+            </div>
+            {tr(h.secondary, locale) && <p className="mt-8 font-mono text-xs leading-relaxed text-muted animate-rise" style={{ animationDelay: `${460 + words.length * 80}ms` }}>{tr(h.secondary, locale)}</p>}
+          </div>
+        </div>
+      </section>
+
+      {order.map((k) => <Fragment key={k}>{blocks[k]}</Fragment>)}
+      {order.at(-1) !== "cta" && <div className="pb-16 sm:pb-24" aria-hidden />}
     </>
   );
 }

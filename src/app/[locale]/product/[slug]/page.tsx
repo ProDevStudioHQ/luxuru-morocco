@@ -108,6 +108,19 @@ export default async function ProductPage({ params }: P) {
             <div className="mt-8">
               <PurchasePanel productId={p.id} variants={variants} compareAtPrice={p.compareAtPrice} isQuoteOnly={p.isQuoteOnly} whatsapp={wa} productName={p.t.name} defaultCountry={geo} lowStockThreshold={store.lowStockThreshold} />
             </div>
+            {p.allowCustomSize && !p.isQuoteOnly && (
+              <details className="group mt-6 rounded-2xl border border-line bg-surface">
+                <summary className="flex cursor-pointer list-none items-center gap-3 p-4 font-semibold [&::-webkit-details-marker]:hidden">
+                  <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-tint text-primary-ink"><Icon name="ruler" size={17} /></span>
+                  <span className="flex-1">{d.product.customSize}<span className="block text-sm font-normal text-muted">{d.product.customSizeCta}</span></span>
+                  <Icon name="plus" size={18} className="transition-transform group-open:rotate-45" />
+                </summary>
+                <div className="border-t border-line p-4">
+                  <p className="mb-5 text-sm text-muted">{d.product.customSizeIntro}</p>
+                  <QuoteForm productId={p.id} fields={[]} sizes={p.type === "ART" ? ["Width", "Height"] : p.dims.diameter != null ? ["Diameter", "Height"] : ["Width", "Depth", "Height"]} />
+                </div>
+              </details>
+            )}
             {(p.isFragile || p.isOversized) && (
               <ul className="mt-6 space-y-2 text-sm text-muted">
                 {p.isFragile && <li className="flex gap-2"><Icon name="package" size={18} className="shrink-0" />{d.product.fragile}</li>}

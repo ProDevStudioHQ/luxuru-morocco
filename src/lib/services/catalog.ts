@@ -127,7 +127,8 @@ function orderBy(sort: SortKey = "featured"): Prisma.ProductOrderByWithRelationI
     case "best": return [{ salesCount: "desc" }, { sortOrder: "asc" }];
     case "price_asc": return [{ basePrice: "asc" }];
     case "price_desc": return [{ basePrice: "desc" }];
-    default: return [{ isFeatured: "desc" }, { sortOrder: "asc" }, { createdAt: "desc" }];
+    // The dashboard (Products → Place of listings) numbers sortOrder; products not placed yet (0) come first, featured ones leading.
+    default: return [{ sortOrder: "asc" }, { isFeatured: "desc" }, { createdAt: "desc" }, { id: "asc" }];
   }
 }
 

@@ -198,6 +198,8 @@ model Product {
   isQuoteOnly        Boolean       @default(false)
   /// Quotation form fields for custom pieces: [{"name":"Diameter","choices":["80 cm","100 cm"]}]
   quoteOptions       Json          @default("[]")
+  /// Buyers can ask for another size on the product page (sent as a quote request).
+  allowCustomSize    Boolean       @default(true)
   isFeatured         Boolean       @default(false)
   isExclusive        Boolean       @default(false)
   /// Only true when a real, finite edition exists (see editionSize).
@@ -865,6 +867,37 @@ model AnalyticsEvent {
   @@unique([type, orderId])
   @@index([type, createdAt])
   @@index([productId, type])
+}
+
+/// Shop chat: one conversation per visitor browser (cookie token, stored hashed). Answered in the dashboard.
+model ChatThread {
+  id            String   @id @default(cuid())
+  tokenHash     String   @unique
+  name          String?
+  email         String?
+  locale        String   @default("en")
+  /// Last page the visitor wrote from.
+  page          String?
+  status        String   @default("OPEN") // OPEN, CLOSED
+  staffUnread   Int      @default(0)
+  visitorUnread Int      @default(0)
+  lastMessageAt DateTime @default(now())
+  createdAt     DateTime @default(now())
+
+  messages ChatMessage[]
+
+  @@index([status, lastMessageAt])
+}
+
+model ChatMessage {
+  id        String     @id @default(cuid())
+  threadId  String
+  thread    ChatThread @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  fromStaff Boolean    @default(false)
+  body      String
+  createdAt DateTime   @default(now())
+
+  @@index([threadId, createdAt])
 }
 
 model ContactMessage {
