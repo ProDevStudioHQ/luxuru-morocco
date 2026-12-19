@@ -124,9 +124,9 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         <section className={order[0] === "hero" ? "pt-3 sm:pt-4" : "pt-12 sm:pt-16"} aria-labelledby="hero-title">
           {/* Only photos on screen; the headline stays for Google and screen readers. */}
           <h1 id="hero-title" className="sr-only">{tr(h.title, locale)}</h1>
-          <HeroSlides full photos={photos} alt={tr(h.imageAlt, locale)} seconds={slideSeconds} />
+          <div className={h.size === "screen" ? "" : "container-lm"}><HeroSlides full={h.size} photos={photos} alt={tr(h.imageAlt, locale)} seconds={slideSeconds} /></div>
           {tr(h.primaryLabel, locale) && (
-            <div className="flex justify-center px-4 pt-6 sm:pt-8">
+            <div className="flex justify-center px-4 pt-5 sm:pt-6">
               <Link href={safeHref(locale, h.primaryHref)} className="btn-primary min-h-13 px-8 text-base sm:px-10">{tr(h.primaryLabel, locale)}<Icon name="arrowRight" size={17} className="flip-rtl" /></Link>
             </div>
           )}
