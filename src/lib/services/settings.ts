@@ -57,6 +57,8 @@ export type HomepageSettings = {
   /** Questions & answers (markdown-lite answers). Empty = the built-in texts. */
   faq: { q: L; a: L }[];
   hero: {
+    /** "full": only the photos, edge to edge, with the first button under them. "split": photos beside the headline. */
+    layout: "full" | "split";
     /** More photos after imageUrl: the hero becomes a slideshow. */
     slides: string[];
     /** Seconds each photo stays (2–30). */
@@ -133,7 +135,7 @@ export const DEFAULT_SETTINGS: SettingsMap = {
   homepage: {
     blocks: [], hiddenSections: [], sectionOrder: [], categories: [], faq: [],
     hero: {
-      slides: [], slideSeconds: 5,
+      layout: "full", slides: [], slideSeconds: 5,
       imageUrl: "/images/hero-office-mosaic-desk.jpg",
       imageAlt: L3(
         "Walnut executive desk with a wood and coloured mosaic inlay, matching round side table and leather armchairs in a bright office",

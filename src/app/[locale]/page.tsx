@@ -112,6 +112,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const photos = await Promise.all([...new Set([h.imageUrl, ...h.slides])].filter(Boolean).map(async (src) => ({ src, ratio: await photoRatio(src) })));
   const faq = home.faq.map((x) => ({ q: tr(x.q, locale), a: tr(x.a, locale) })).filter((x) => x.q && x.a);
   const reviews = await latestReviews(locale).catch(() => []);
+  const slideSeconds = Math.min(30, Math.max(2, Number(h.slideSeconds) || 5));
   const words = tr(h.title, locale).split(/\s+/).filter(Boolean);
   const gradFrom = words.length > 1 ? words.length - 1 : words.length;
 
@@ -119,9 +120,20 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const blocks: Record<string, ReactNode> = {
       /* Hero: its own block under the menu bar. The frame takes the shape of each photo, so it is shown
           whole without bars, with the headline beside it on desktop and below it on phones — no text on the photo. */
-      hero: <section className={`container-lm ${order[0] === "hero" ? "pt-3 sm:pt-5" : "pt-12 sm:pt-16"}`} aria-labelledby="hero-title">
+      hero: h.layout !== "split" ? (
+        <section className={order[0] === "hero" ? "pt-3 sm:pt-4" : "pt-12 sm:pt-16"} aria-labelledby="hero-title">
+          {/* Only photos on screen; the headline stays for Google and screen readers. */}
+          <h1 id="hero-title" className="sr-only">{tr(h.title, locale)}</h1>
+          <HeroSlides full photos={photos} alt={tr(h.imageAlt, locale)} seconds={slideSeconds} />
+          {tr(h.primaryLabel, locale) && (
+            <div className="flex justify-center px-4 pt-6 sm:pt-8">
+              <Link href={safeHref(locale, h.primaryHref)} className="btn-primary min-h-13 px-8 text-base sm:px-10">{tr(h.primaryLabel, locale)}<Icon name="arrowRight" size={17} className="flip-rtl" /></Link>
+            </div>
+          )}
+        </section>
+      ) : <section className={`container-lm ${order[0] === "hero" ? "pt-3 sm:pt-5" : "pt-12 sm:pt-16"}`} aria-labelledby="hero-title">
         <div className="grid items-center gap-7 lg:grid-cols-[minmax(0,0.82fr)_minmax(0,1.18fr)] lg:gap-14">
-          <HeroSlides photos={photos} alt={tr(h.imageAlt, locale)} seconds={Math.min(30, Math.max(2, Number(h.slideSeconds) || 5))} />
+          <HeroSlides photos={photos} alt={tr(h.imageAlt, locale)} seconds={slideSeconds} />
           <div className="lg:order-1">
             {tr(h.eyebrow, locale) && <p className="eyebrow animate-rise">{tr(h.eyebrow, locale)}</p>}
             <h1 id="hero-title" className="display mt-3 text-balance">

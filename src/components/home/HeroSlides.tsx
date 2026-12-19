@@ -1,10 +1,11 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { useShop } from "@/components/layout/ShopProvider";
 import { fmt } from "@/lib/i18n/config";
+import { middleRatio } from "@/lib/photo-size";
 
 const QUERY = "(prefers-reduced-motion: reduce)";
 const subscribeMotion = (cb: () => void) => { const m = window.matchMedia(QUERY); m.addEventListener("change", cb); return () => m.removeEventListener("change", cb); };
@@ -14,8 +15,9 @@ const subscribeMotion = (cb: () => void) => { const m = window.matchMedia(QUERY)
  * swipe and a pause button. It also stops on hover or keyboard focus, in a hidden tab, and for visitors who asked for less motion.
  * The frame takes the shape of the current photo, so photos are shown whole without bars. The space around it stays the
  * same for all photos, so the page does not jump when shapes differ; a tall photo among wide ones is shown narrower.
+ * `full`: edge to edge. One frame for all photos (the usual shape; at least 16:9 on larger screens, so it never gets taller than that).
  */
-export function HeroSlides({ photos, alt, seconds }: { photos: { src: string; ratio: number | null }[]; alt: string; seconds: number }) {
+export function HeroSlides({ photos, alt, seconds, full = false }: { photos: { src: string; ratio: number | null }[]; alt: string; seconds: number; full?: boolean }) {
   const { dict } = useShop();
   const [i, setI] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -30,6 +32,7 @@ export function HeroSlides({ photos, alt, seconds }: { photos: { src: string; ra
   const shapes = photos.map(shape);
   const space = photos.length ? Math.max(Math.min(...shapes), Math.min(4 / 3, Math.max(...shapes))) : 4 / 3;
   const now = shapes[i] ?? space;
+  const usual = Math.max(1, middleRatio(shapes) ?? 16 / 9);
   const n = photos.length;
   const many = n > 1;
   const running = many && !paused && !held && !reduced;
@@ -53,8 +56,8 @@ export function HeroSlides({ photos, alt, seconds }: { photos: { src: string; ra
   const btn = "flex size-11 items-center justify-center rounded-full bg-night/60 text-white backdrop-blur-md transition-colors hover:bg-night/85";
   return (
     <figure
-      className="relative flex items-center justify-center lg:order-2"
-      style={{ aspectRatio: space }}
+      className={full ? "relative aspect-[var(--shape)] sm:aspect-[var(--wide)]" : "relative flex items-center justify-center lg:order-2"}
+      style={full ? ({ "--shape": usual, "--wide": Math.max(usual, 16 / 9) } as CSSProperties) : { aspectRatio: space }}
       {...(many ? { role: "group", "aria-roledescription": "carousel", "aria-label": dict.home.heroPhotos } : {})}
       onMouseEnter={() => setHeld(true)} onMouseLeave={() => setHeld(false)}
       onFocus={(e) => { if (e.target.matches(":focus-visible")) setHeld(true); }} onBlur={() => setHeld(false)}
@@ -66,10 +69,10 @@ export function HeroSlides({ photos, alt, seconds }: { photos: { src: string; ra
         if (Math.abs(dx) > 45) go(i + (dx < 0 ? 1 : -1) * (document.documentElement.dir === "rtl" ? -1 : 1));
       }}
     >
-      <div className="relative overflow-hidden rounded-[22px] bg-night shadow-lift transition-[width,aspect-ratio] duration-700 ease-out motion-reduce:duration-0 sm:rounded-[28px]" style={{ width: `${Math.min(100, (now / space) * 100)}%`, aspectRatio: now }}>
+      <div className={full ? "absolute inset-0 overflow-hidden bg-night" : "relative overflow-hidden rounded-[22px] bg-night shadow-lift transition-[width,aspect-ratio] duration-700 ease-out motion-reduce:duration-0 sm:rounded-[28px]"} style={full ? undefined : { width: `${Math.min(100, (now / space) * 100)}%`, aspectRatio: now }}>
       {photos.slice(0, loaded).map(({ src }, k) => (
         <div key={src} aria-hidden={k !== i} className={`absolute inset-0 transition-opacity duration-1000 ease-out motion-reduce:duration-0 ${k === i ? "opacity-100" : "opacity-0"}`}>
-          <Image src={src} alt={k === 0 ? alt : fmt(dict.home.heroPhotoN, { n: k + 1, total: n })} fill {...(k === 0 ? { priority: true } : {})} quality={90} sizes="(min-width:1400px) 820px, (min-width:1024px) 58vw, 100vw" className="object-cover"
+          <Image src={src} alt={k === 0 ? alt : fmt(dict.home.heroPhotoN, { n: k + 1, total: n })} fill {...(k === 0 ? { priority: true } : {})} quality={90} sizes={full ? "100vw" : "(min-width:1400px) 820px, (min-width:1024px) 58vw, 100vw"} className="object-cover"
             onLoad={(e) => { const { naturalWidth: w, naturalHeight: h } = e.currentTarget; if (w && h) setSeen((m) => (Math.abs((m[src] ?? photos[k].ratio ?? 0) - w / h) < 0.02 ? m : { ...m, [src]: w / h })); }} />
         </div>
       ))}
