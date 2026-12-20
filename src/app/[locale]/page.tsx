@@ -286,7 +286,8 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       trade: show("trade") && <section className="container-lm pt-20 sm:pt-28" aria-label={`${d.trade.forHome} · ${d.trade.forPros}`}>
         <Reveal stagger as="ul" className="grid gap-4 md:grid-cols-2">
           <li>
-            <Link href={lp(locale, "/categories")} className="group lift flex h-full flex-col rounded-[28px] border border-line bg-surface p-7 sm:p-9">
+            <Link href={lp(locale, "/categories")} className="group lift flex h-full flex-col overflow-hidden rounded-[28px] border border-line bg-surface p-7 sm:p-9">
+              {home.trade.homeImageUrl && <div className="relative -mx-7 -mt-7 mb-7 aspect-[16/9] overflow-hidden sm:-mx-9 sm:-mt-9"><Image src={home.trade.homeImageUrl} alt="" fill sizes="(min-width:768px) 50vw, 100vw" className="object-cover transition-transform duration-700 group-hover:scale-105" /></div>}
               <span className="flex size-12 items-center justify-center rounded-2xl bg-tint text-primary-ink"><Icon name="sofa" size={22} /></span>
               <p className="eyebrow mt-6">B2C</p>
               <h2 className="h2 mt-2">{d.trade.forHome}</h2>
@@ -296,6 +297,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           </li>
           <li>
             <Link href={lp(locale, "/trade")} className="group lift bg-night-glow grain relative isolate flex h-full flex-col overflow-hidden rounded-[28px] p-7 text-white sm:p-9">
+              {home.trade.prosImageUrl && <div className="relative -mx-7 -mt-7 mb-7 aspect-[16/9] overflow-hidden sm:-mx-9 sm:-mt-9"><Image src={home.trade.prosImageUrl} alt="" fill sizes="(min-width:768px) 50vw, 100vw" className="object-cover transition-transform duration-700 group-hover:scale-105" /></div>}
               <span className="flex size-12 items-center justify-center rounded-2xl bg-primary text-on-primary"><Icon name="briefcase" size={22} /></span>
               <p className="mt-6 font-mono text-xs uppercase tracking-[0.08em] text-glow">B2B</p>
               <h2 className="h2 mt-2">{d.trade.forPros}</h2>
@@ -383,6 +385,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
 
       cta: show("cta") && <section className={`container-lm pb-16 sm:pb-24 ${before("cta") === "social" && home.social.length > 0 ? "" : "pt-20 sm:pt-28"}`} aria-labelledby="cta-title">
         <div className="bg-night-glow grain relative isolate overflow-hidden rounded-[36px] px-6 py-16 text-center text-white sm:px-12 sm:py-24">
+          {home.cta.imageUrl && <><Image src={home.cta.imageUrl} alt="" fill sizes="100vw" className="-z-30 object-cover" /><span className="absolute inset-0 -z-20 bg-black/55" aria-hidden /></>}
           <div className="pointer-events-none absolute left-1/2 top-0 -z-10 size-[36rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/25 blur-3xl" aria-hidden />
           <p className="eyebrow text-glow">{d.home.ctaEyebrow}</p>
           <h2 id="cta-title" className="display mx-auto mt-4 max-w-3xl text-balance">{d.home.ctaTitleA} <span className="accent-word">{d.home.ctaTitleB}</span></h2>

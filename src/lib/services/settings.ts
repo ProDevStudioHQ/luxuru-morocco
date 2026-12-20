@@ -73,6 +73,10 @@ export type HomepageSettings = {
   why: { title: L; body: L }[];
   social: { imageUrl: string; alt: L; href?: string }[];
   promo: { enabled: boolean; title: L; body: L; href: string; imageUrl: string };
+  /** Optional photos on the two "For your home / For professionals" cards. */
+  trade: { homeImageUrl: string; prosImageUrl: string };
+  /** Optional background photo of the closing call-to-action block. */
+  cta: { imageUrl: string };
 };
 export type StoreSettings = {
   /** Currencies customers may choose for DISPLAY (rates from Currency table) */
@@ -219,6 +223,8 @@ export const DEFAULT_SETTINGS: SettingsMap = {
       { imageUrl: "/demo/social-6.svg", alt: L3("Canvas in natural light", "Toile en lumière naturelle", "لوحة في ضوء طبيعي") },
     ],
     promo: { enabled: false, title: L3("", "", ""), body: L3("", "", ""), href: "", imageUrl: "" },
+    trade: { homeImageUrl: "", prosImageUrl: "" },
+    cta: { imageUrl: "" },
   },
   store: {
     defaultDisplayCurrency: env.baseCurrency,
