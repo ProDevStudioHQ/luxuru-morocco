@@ -96,9 +96,9 @@ export default async function ProductPage({ params }: P) {
       })} />
       <div className="container-lm pt-6 pb-4"><Breadcrumbs items={crumbs} /></div>
 
-      <div className="container-lm grid gap-10 pb-20 lg:grid-cols-12 lg:gap-16">
-        <div className="lg:col-span-7"><Gallery items={gallery} /></div>
-        <div className="lg:col-span-5">
+      <div className="container-lm grid grid-cols-1 gap-10 pb-20 lg:grid-cols-12 lg:gap-16">
+        <div className="min-w-0 lg:col-span-7"><Gallery items={gallery} /></div>
+        <div className="min-w-0 lg:col-span-5">
           <div className="lg:sticky lg:top-36">
             <div className="flex flex-wrap gap-1.5">
               {p.isDemo && <span className="badge-accent">{d.common.demo}</span>}
@@ -148,8 +148,8 @@ export default async function ProductPage({ params }: P) {
 
       {/* Details */}
       <section className="border-t border-line bg-sand/60" aria-label={d.product.details}>
-        <div className="container-lm grid gap-14 py-20 lg:grid-cols-12">
-          <div className="lg:col-span-7">
+        <div className="container-lm grid grid-cols-1 gap-14 py-20 lg:grid-cols-12">
+          <div className="min-w-0 lg:col-span-7">
             {p.t.description && <><h2 className="h3 mb-4">{d.product.description}</h2><Markdown source={p.t.description} /></>}
             {sections.map(([title, body]) => (
               <details key={title} className="group border-b border-line py-5" open={title === d.product.story}>
@@ -162,7 +162,7 @@ export default async function ProductPage({ params }: P) {
               <p className="mt-3 text-[0.9875rem] text-ink/90">{d.product.taxesNotice} <Link href={lp(locale, "/pages/shipping")} className="link">{d.footer.shipping}</Link> · <Link href={lp(locale, "/pages/returns")} className="link">{d.footer.returns}</Link> · <Link href={lp(locale, "/pages/customs")} className="link">{d.footer.customs}</Link></p>
             </details>
           </div>
-          <aside className="lg:col-span-5">
+          <aside className="min-w-0 lg:col-span-5">
             <h2 className="mb-3 text-lg font-semibold">{d.product.details}</h2>
             <dl className="divide-y divide-line rounded-[var(--radius-md)] bg-surface px-5 text-sm shadow-soft">
               {dims.filter(([, v]) => v).map(([k, v]) => (
