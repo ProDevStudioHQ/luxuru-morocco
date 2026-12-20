@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
-import { Bodoni_Moda, IBM_Plex_Mono, Schibsted_Grotesk, Noto_Kufi_Arabic, Noto_Sans_Arabic } from "next/font/google";
+import localFont from "next/font/local";
 import "../globals.css";
 import { dir, isLocale, locales, type Locale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n";
@@ -29,13 +29,16 @@ import { translateSafeScript } from "@/lib/translate-safe";
 import { themeCss } from "@/lib/theme";
 import { cardRatio } from "@/lib/services/photo-shape";
 
-const display = Bodoni_Moda({ subsets: ["latin"], weight: ["400", "500", "600"], style: ["normal", "italic"], variable: "--font-display", display: "swap" });
-const mono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-mono-face", display: "swap" });
-const body = Schibsted_Grotesk({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-body", display: "swap" });
-const arDisplay = Noto_Kufi_Arabic({ subsets: ["arabic"], weight: ["500", "600", "700"], variable: "--font-ar-display", display: "swap", preload: false });
-const arBody = Noto_Sans_Arabic({ subsets: ["arabic"], weight: ["300", "400", "500", "600"], variable: "--font-ar-body", display: "swap", preload: false });
+// Fonts are files in src/fonts: a deployment must not fail because Google Fonts does not answer.
+const display = localFont({ src: [{ path: "../../fonts/bodoni-moda.woff2", style: "normal" }, { path: "../../fonts/bodoni-moda-italic.woff2", style: "italic" }], weight: "400 600", variable: "--font-display", display: "swap", adjustFontFallback: "Times New Roman" });
+const mono = localFont({ src: [{ path: "../../fonts/ibm-plex-mono-400.woff2", weight: "400" }, { path: "../../fonts/ibm-plex-mono-500.woff2", weight: "500" }], variable: "--font-mono-face", display: "swap" });
+const body = localFont({ src: "../../fonts/schibsted-grotesk.woff2", weight: "400 700", variable: "--font-body", display: "swap" });
+// Arabic letters, then the matching Latin letters and digits. No generated fallback in between: it would take the Latin ones.
+const arDisplay = localFont({ src: "../../fonts/noto-kufi-arabic.woff2", weight: "500 700", variable: "--font-ar-display", display: "swap", preload: false, adjustFontFallback: false, declarations: [{ prop: "unicode-range", value: "U+0600-06FF, U+0750-077F, U+0870-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FEFC" }] });
+const arDisplayLatin = localFont({ src: "../../fonts/noto-kufi-arabic-latin.woff2", weight: "500 700", variable: "--font-ar-display-latin", display: "swap", preload: false });
+const arBody = localFont({ src: "../../fonts/noto-sans-arabic.woff2", weight: "300 600", variable: "--font-ar-body", display: "swap", preload: false, adjustFontFallback: false, declarations: [{ prop: "unicode-range", value: "U+0600-06FF, U+0750-077F, U+0870-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FEFC" }] });
+const arBodyLatin = localFont({ src: "../../fonts/noto-sans-arabic-latin.woff2", weight: "300 600", variable: "--font-ar-body-latin", display: "swap", preload: false });
 
-export const generateStaticParams = () => locales.map((locale) => ({ locale }));
 export const viewport: Viewport = {
   themeColor: [{ media: "(prefers-color-scheme: light)", color: "#eee7dc" }, { media: "(prefers-color-scheme: dark)", color: "#15110d" }],
   width: "device-width", initialScale: 1,
@@ -78,7 +81,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
   const navCats = categories.filter((c) => !hidden.has(c.slug)).map((c) => ({ slug: c.slug, name: c.name, imageUrl: c.imageUrl, children: c.children.map((x) => ({ slug: x.slug, name: x.name, imageUrl: x.imageUrl })) }));
 
   return (
-    <html lang={locale} dir={dir(locale)} style={{ "--card-ratio": cards } as React.CSSProperties} className={`${display.variable} ${body.variable} ${mono.variable} ${arDisplay.variable} ${arBody.variable}`} suppressHydrationWarning>
+    <html lang={locale} dir={dir(locale)} style={{ "--card-ratio": cards } as React.CSSProperties} className={`${display.variable} ${body.variable} ${mono.variable} ${arDisplay.variable} ${arDisplayLatin.variable} ${arBody.variable} ${arBodyLatin.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: translateSafeScript }} />
         {/* Theme before first paint (no flash). Static string, no user input. */}

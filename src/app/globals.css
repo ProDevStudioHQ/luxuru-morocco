@@ -45,8 +45,8 @@
   --font-serif: var(--font-display), "Bodoni Moda", "Didot", Georgia, serif;
   --font-mono: var(--font-mono-face), "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
   --font-sans: var(--font-body), "Schibsted Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-arabic-display: var(--font-ar-display), "Noto Kufi Arabic", sans-serif;
-  --font-arabic: var(--font-ar-body), "Noto Sans Arabic", sans-serif;
+  --font-arabic-display: var(--font-ar-display), var(--font-ar-display-latin), "Noto Kufi Arabic", sans-serif;
+  --font-arabic: var(--font-ar-body), var(--font-ar-body-latin), "Noto Sans Arabic", sans-serif;
 
   --text-2xs: 0.6875rem;
   --text-display: clamp(2.75rem, 4.4vw + 1rem, 5.25rem);   /* 44px → 84px */

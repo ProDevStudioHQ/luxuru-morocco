@@ -3,7 +3,8 @@ import { db } from "@/lib/db";
 import { env } from "@/lib/env";
 import { locales } from "@/lib/i18n/config";
 
-export const revalidate = 3600;
+// Not at build time: the database is not reachable there, and the new version would start with an almost empty sitemap.
+export const dynamic = "force-dynamic";
 
 function entry(path: string, lastModified?: Date, priority = 0.5): MetadataRoute.Sitemap[number] {
   const p = path === "/" ? "" : path;
