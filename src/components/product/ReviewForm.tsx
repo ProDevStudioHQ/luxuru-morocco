@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useState } from "react";
+import { useFormAction } from "@/components/ui/useFormAction";
 import { submitReviewAction } from "@/app/actions/product";
 import type { FormState } from "@/app/actions/forms";
 import { useShop } from "@/components/layout/ShopProvider";
@@ -8,13 +9,13 @@ import { Icon } from "@/components/ui/Icon";
 
 export function ReviewForm({ productId }: { productId: string }) {
   const { dict, locale } = useShop();
-  const [state, action, pending] = useActionState<FormState, FormData>(submitReviewAction, {});
+  const [state, action, pending] = useFormAction<FormState>("submitReviewAction", submitReviewAction, {});
   const [rating, setRating] = useState(5);
   if (state.ok) return <p role="status" className="notice-ok">{state.message}</p>;
   return (
     <details className="mt-8">
       <summary className="btn-outline btn-sm">{dict.product.writeReview}</summary>
-      <form action={action} className="mt-6 grid max-w-xl gap-4">
+      <form {...action} className="mt-6 grid max-w-xl gap-4">
         <input type="hidden" name="locale" value={locale} />
         <input type="hidden" name="productId" value={productId} />
         <input type="hidden" name="rating" value={rating} />

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useMemo } from "react";
+import { useFormAction } from "@/components/ui/useFormAction";
 import { forgotPasswordAction, loginAction, registerAction, resetPasswordAction, requestReturnAction, saveAddressAction, updateProfileAction } from "@/app/actions/auth";
 import type { FormState } from "@/app/actions/forms";
 import { useShop } from "@/components/layout/ShopProvider";
@@ -20,9 +20,9 @@ const Msg = ({ s }: { s: FormState }) => (s.message ? <p className={s.ok ? "noti
 
 export function LoginForm({ next }: { next?: string }) {
   const { dict, locale } = useShop();
-  const [s, action, pending] = useActionState<FormState, FormData>(loginAction, {});
+  const [s, action, pending] = useFormAction<FormState>("loginAction", loginAction, {});
   return (
-    <form action={action} className="grid gap-5">
+    <form {...action} className="grid gap-5">
       <input type="hidden" name="locale" value={locale} />
       {next && <input type="hidden" name="next" value={next} />}
       <Msg s={s} />
@@ -36,10 +36,10 @@ export function LoginForm({ next }: { next?: string }) {
 
 export function RegisterForm({ next }: { next?: string }) {
   const { dict, locale } = useShop();
-  const [s, action, pending] = useActionState<FormState, FormData>(registerAction, {});
+  const [s, action, pending] = useFormAction<FormState>("registerAction", registerAction, {});
   const e = s.errors ?? {};
   return (
-    <form action={action} className="grid gap-5 sm:grid-cols-2">
+    <form {...action} className="grid gap-5 sm:grid-cols-2">
       <input type="hidden" name="locale" value={locale} />
       {next && <input type="hidden" name="next" value={next} />}
       <div aria-hidden className="sr-only"><input name="website" tabIndex={-1} autoComplete="off" /></div>
@@ -58,10 +58,10 @@ export function RegisterForm({ next }: { next?: string }) {
 
 export function ForgotForm() {
   const { dict, locale } = useShop();
-  const [s, action, pending] = useActionState<FormState, FormData>(forgotPasswordAction, {});
+  const [s, action, pending] = useFormAction<FormState>("forgotPasswordAction", forgotPasswordAction, {});
   if (s.ok) return <Msg s={s} />;
   return (
-    <form action={action} className="grid gap-5">
+    <form {...action} className="grid gap-5">
       <input type="hidden" name="locale" value={locale} />
       <Msg s={s} />
       <Field name="email" type="email" label={dict.common.email} autoComplete="email" required />
@@ -72,10 +72,10 @@ export function ForgotForm() {
 
 export function ResetForm({ token }: { token: string }) {
   const { dict, locale } = useShop();
-  const [s, action, pending] = useActionState<FormState, FormData>(resetPasswordAction, {});
+  const [s, action, pending] = useFormAction<FormState>("resetPasswordAction", resetPasswordAction, {});
   if (s.ok) return <div className="grid gap-5"><Msg s={s} /><Link href={lp(locale, "/account/login")} className="btn-primary">{dict.account.login}</Link></div>;
   return (
-    <form action={action} className="grid gap-5">
+    <form {...action} className="grid gap-5">
       <input type="hidden" name="locale" value={locale} />
       <input type="hidden" name="token" value={token} />
       <Msg s={s} />
@@ -88,9 +88,9 @@ export function ResetForm({ token }: { token: string }) {
 
 export function ProfileForm({ user }: { user: { firstName: string; lastName: string; phone: string; email: string; marketingConsent: boolean } }) {
   const { dict, locale } = useShop();
-  const [s, action, pending] = useActionState<FormState, FormData>(updateProfileAction, {});
+  const [s, action, pending] = useFormAction<FormState>("updateProfileAction", updateProfileAction, {});
   return (
-    <form action={action} className="grid max-w-xl gap-5 sm:grid-cols-2">
+    <form {...action} className="grid max-w-xl gap-5 sm:grid-cols-2">
       <input type="hidden" name="locale" value={locale} />
       <div className="sm:col-span-2"><Msg s={s} /></div>
       <Field name="firstName" label={dict.checkout.firstName} defaultValue={user.firstName} required />
@@ -111,12 +111,12 @@ export function ProfileForm({ user }: { user: { firstName: string; lastName: str
 type Addr = { id?: string; firstName?: string; lastName?: string; company?: string | null; line1?: string; line2?: string | null; city?: string; region?: string | null; postalCode?: string | null; country?: string; phone?: string | null; isDefault?: boolean };
 export function AddressForm({ address = {} }: { address?: Addr }) {
   const { dict, locale } = useShop();
-  const [s, action, pending] = useActionState<FormState, FormData>(saveAddressAction, {});
+  const [s, action, pending] = useFormAction<FormState>("saveAddressAction", saveAddressAction, {});
   const { countries, countryName } = useShop();
   const e = s.errors ?? {};
   const c = dict.checkout;
   return (
-    <form action={action} className="grid gap-4 sm:grid-cols-2">
+    <form {...action} className="grid gap-4 sm:grid-cols-2">
       <input type="hidden" name="locale" value={locale} />
       {address.id && <input type="hidden" name="id" value={address.id} />}
       <div className="sm:col-span-2"><Msg s={s} /></div>
@@ -140,10 +140,10 @@ export function AddressForm({ address = {} }: { address?: Addr }) {
 
 export function ReturnForm({ orderId, items }: { orderId: string; items: { id: string; name: string; quantity: number }[] }) {
   const { dict, locale } = useShop();
-  const [s, action, pending] = useActionState<FormState, FormData>(requestReturnAction, {});
+  const [s, action, pending] = useFormAction<FormState>("requestReturnAction", requestReturnAction, {});
   if (s.ok) return <Msg s={s} />;
   return (
-    <form action={action} className="grid gap-4">
+    <form {...action} className="grid gap-4">
       <input type="hidden" name="locale" value={locale} />
       <input type="hidden" name="orderId" value={orderId} />
       <Msg s={s} />

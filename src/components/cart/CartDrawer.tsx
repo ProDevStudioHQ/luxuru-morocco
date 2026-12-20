@@ -25,7 +25,7 @@ export function CartDrawer() {
       <div className="absolute inset-0 bg-charcoal/40 animate-fade" onClick={() => setDrawerOpen(false)} />
       <aside className="absolute inset-y-0 end-0 flex w-full max-w-[440px] flex-col bg-ivory shadow-drawer animate-[fade_.4s_var(--ease-luxe)_both]">
         <div className="flex h-18 items-center justify-between border-b border-line px-6">
-          <h2 id="cart-title" className="font-serif text-2xl">{dict.cart.title} <span className="text-base text-muted">({cart.count})</span></h2>
+          <h2 id="cart-title" className="font-serif text-2xl">{dict.cart.title} <span className="text-base text-muted">{`(${cart.count})`}</span></h2>
           <button ref={closeRef} type="button" className="btn-icon -me-2.5" aria-label={dict.nav.close} onClick={() => setDrawerOpen(false)}><Icon name="close" /></button>
         </div>
         {cart.lines.length === 0 ? (
@@ -60,7 +60,7 @@ export function CartDrawer() {
             <div className="border-t border-line px-6 py-5">
               <dl className="space-y-2 text-sm">
                 <div className="flex justify-between"><dt>{dict.cart.subtotal}</dt><dd>{price(cart.subtotal)}</dd></div>
-                {cart.discount > 0 && <div className="flex justify-between text-success"><dt>{dict.cart.discount} ({cart.coupon})</dt><dd>−{price(cart.discount)}</dd></div>}
+                {cart.discount > 0 && <div className="flex justify-between text-success"><dt>{`${dict.cart.discount} (${cart.coupon})`}</dt><dd>{`−${price(cart.discount)}`}</dd></div>}
                 <div className="flex justify-between text-muted"><dt>{dict.cart.shipping} · {dict.cart.taxes}</dt><dd>{dict.cart.calculatedAtCheckout}</dd></div>
               </dl>
               {money.code !== money.base && <p className="mt-3 text-[0.6875rem] leading-relaxed text-muted">{fmt(dict.cart.displayCurrencyNote, { display: money.code })}</p>}

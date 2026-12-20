@@ -12,7 +12,7 @@ const ar: Dictionary = {
     explore: "اكتشف المجموعة", discover: "اكتشف", learnMore: "اعرف المزيد", readMore: "اقرأ المزيد", save: "حفظ", cancel: "إلغاء", remove: "إزالة",
     loading: "جارٍ التحميل…", back: "رجوع", continue: "متابعة", submit: "إرسال", required: "مطلوب", optional: "اختياري", demo: "محتوى تجريبي",
     edit: "تعديل", delete: "حذف", yes: "نعم", no: "لا", or: "أو", email: "البريد الإلكتروني", phone: "الهاتف", name: "الاسم", message: "الرسالة",
-    errorGeneric: "حدث خطأ ما. يرجى المحاولة مرة أخرى.", tooManyRequests: "محاولات كثيرة. يرجى الانتظار قليلًا ثم المحاولة مجددًا.",
+    tryAgain: "حاول مرة أخرى", errorGeneric: "حدث خطأ ما. يرجى المحاولة مرة أخرى.", tooManyRequests: "محاولات كثيرة. يرجى الانتظار قليلًا ثم المحاولة مجددًا.",
     notFound: "لم نتمكن من العثور على هذه الصفحة.", backHome: "العودة إلى الرئيسية", from: "ابتداءً من", priceOnRequest: "السعر عند الطلب",
   },
   home: {

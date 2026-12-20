@@ -55,8 +55,8 @@ export function ShowroomStory({ steps }: { steps: StoryStep[] }) {
                 <div className="mt-6 border-t border-white/12 pt-5">
                   <p className="font-mono text-[0.8125rem] text-white/70">
                     <Link href={lp(locale, `/product/${p.slug}`)} className="text-white underline-offset-4 hover:underline">{p.name}</Link>
-                    {p.material && <> · {p.material}</>}
-                    {!p.isQuoteOnly && <> · {price(p.price)}</>}
+                    {p.material && <span>{` · ${p.material}`}</span>}
+                    {!p.isQuoteOnly && <span>{` · ${price(p.price)}`}</span>}
                   </p>
                   <div className="mt-4 flex flex-wrap gap-2">
                     {p.quickAddVariantId ? (

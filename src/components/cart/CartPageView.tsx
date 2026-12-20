@@ -57,7 +57,7 @@ export function CartPageView({ locale }: { locale: Locale }) {
             {cart.coupon && <p className="mt-2 text-xs text-success">{dict.cart.codeApplied}: {cart.coupon}</p>}
             <dl className="mt-6 space-y-3 text-sm">
               <div className="flex justify-between"><dt>{dict.cart.subtotal}</dt><dd>{price(cart.subtotal)}</dd></div>
-              {cart.discount > 0 && <div className="flex justify-between text-success"><dt>{dict.cart.discount}</dt><dd>−{price(cart.discount)}</dd></div>}
+              {cart.discount > 0 && <div className="flex justify-between text-success"><dt>{dict.cart.discount}</dt><dd>{`−${price(cart.discount)}`}</dd></div>}
               <div className="flex justify-between text-muted"><dt>{dict.cart.shipping}</dt><dd>{cart.freeShipping ? dict.checkout.free : dict.cart.calculatedAtCheckout}</dd></div>
               <div className="flex justify-between text-muted"><dt>{dict.cart.taxes}</dt><dd>{dict.cart.calculatedAtCheckout}</dd></div>
               <div className="flex justify-between border-t border-line pt-4 text-base"><dt>{dict.cart.total}</dt><dd>{price(cart.subtotal - cart.discount)}</dd></div>

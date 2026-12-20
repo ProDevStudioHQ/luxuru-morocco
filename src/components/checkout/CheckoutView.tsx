@@ -9,6 +9,7 @@ import { addressRule } from "@/lib/countries";
 import { fmt, intlLocale, lp } from "@/lib/i18n/config";
 import { formatMoney } from "@/lib/money";
 import { placeOrderAction, quoteCheckoutAction, requestShippingQuoteAction, saveCheckoutContactAction } from "@/app/actions/checkout";
+import { live } from "@/lib/live-action";
 import type { CheckoutQuote } from "@/lib/services/checkout";
 import { track } from "@/lib/analytics-client";
 
@@ -50,9 +51,10 @@ export function CheckoutView({ initialQuote, user, savedAddresses, defaultCountr
 
   const refresh = async (over: Partial<{ rateId: string | null }> = {}) => {
     setLoading(true);
-    const q = await quoteCheckoutAction(locale, { country: addr.country, region: addr.region, postalCode: addr.postalCode, city: addr.city, rateId: (over.rateId ?? rateId) ?? undefined });
-    setQuote(q);
+    const q = await live("quoteCheckoutAction", quoteCheckoutAction)(locale, { country: addr.country, region: addr.region, postalCode: addr.postalCode, city: addr.city, rateId: (over.rateId ?? rateId) ?? undefined }).catch(() => null);
     setLoading(false);
+    if (!q) { setBanner(dict.common.errorGeneric); return null; }
+    setQuote(q);
     return q;
   };
 
@@ -77,6 +79,7 @@ export function CheckoutView({ initialQuote, user, savedAddresses, defaultCountr
   const submitAddress = async () => {
     if (!validateAddr()) return;
     const q = await refresh({ rateId: null });
+    if (!q) return;
     setRateId(q.selectedRateId);
     go(3);
   };
@@ -87,11 +90,12 @@ export function CheckoutView({ initialQuote, user, savedAddresses, defaultCountr
     const pay = quote.payments.find((p) => p.id === provider);
     if (!pay || !rateId) return;
     setLoading(true); setBanner(null);
-    const r = await placeOrderAction(locale, {
+    const r = await live("placeOrderAction", placeOrderAction)(locale, {
       email, marketing, shipping: { ...addr, company: addr.company || undefined, line2: addr.line2 || undefined, region: addr.region || undefined, postalCode: addr.postalCode || undefined },
       billingSame: true, rateId, provider: pay.id, expectedChargeAmount: pay.chargeAmount, expectedChargeCurrency: pay.chargeCurrency,
       acceptTerms: true, note: note || undefined, saveAddress,
-    });
+    }).catch(() => null);
+    if (!r) { setLoading(false); setBanner(dict.common.errorGeneric); return; }
     if (r.ok) {
       setBanner(c.redirecting);
       if (r.kind === "redirect") window.location.href = r.url;
@@ -156,7 +160,7 @@ export function CheckoutView({ initialQuote, user, savedAddresses, defaultCountr
               </label>
               <label className="mt-4 flex items-center gap-3 text-sm"><input type="checkbox" className="checkbox" checked={marketing} onChange={(e) => setMarketing(e.target.checked)} />{c.marketing}</label>
               <label className="mt-3 flex items-center gap-3 text-sm"><input type="checkbox" className="checkbox" checked={reminder} onChange={(e) => setReminder(e.target.checked)} />{c.cartReminder}</label>
-              <button type="button" className="btn-primary mt-8 w-full sm:w-auto" onClick={() => { if (validateInfo()) { saveCheckoutContactAction(email, reminder); go(2); } }}>{dict.common.continue}</button>
+              <button type="button" className="btn-primary mt-8 w-full sm:w-auto" onClick={() => { if (validateInfo()) { live("saveCheckoutContactAction", saveCheckoutContactAction)(email, reminder).catch(() => {}); go(2); } }}>{dict.common.continue}</button>
             </section>
           )}
 
@@ -217,7 +221,7 @@ export function CheckoutView({ initialQuote, user, savedAddresses, defaultCountr
                 <div className="mt-6 space-y-4">
                   <p className="notice">{quote.shippingStatus === "quote_required" ? c.quoteRequired : c.noMethods}</p>
                   {quoteSent ? <p className="notice-ok">{dict.product.quoteSent}</p> : (
-                    <button type="button" className="btn-accent" onClick={async () => { const r = await requestShippingQuoteAction(locale, { email, name: `${addr.firstName} ${addr.lastName}`, phone: addr.phone, country: addr.country }); setQuoteSent(r.ok); if (!r.ok) setBanner(dict.common.errorGeneric); }}>{c.requestShippingQuote}</button>
+                    <button type="button" className="btn-accent" onClick={async () => { const r = await live("requestShippingQuoteAction", requestShippingQuoteAction)(locale, { email, name: `${addr.firstName} ${addr.lastName}`, phone: addr.phone, country: addr.country }).catch(() => ({ ok: false })); setQuoteSent(r.ok); if (!r.ok) setBanner(dict.common.errorGeneric); }}>{c.requestShippingQuote}</button>
                   )}
                 </div>
               ) : (
@@ -324,7 +328,7 @@ export function CheckoutView({ initialQuote, user, savedAddresses, defaultCountr
             </ul>
             <dl className="mt-4 space-y-2.5 border-t border-line pt-4 text-sm">
               <div className="flex justify-between"><dt>{dict.cart.subtotal}</dt><dd>{price(quote.subtotal)}</dd></div>
-              {quote.discount > 0 && <div className="flex justify-between text-success"><dt>{dict.cart.discount} ({quote.coupon})</dt><dd>−{price(quote.discount)}</dd></div>}
+              {quote.discount > 0 && <div className="flex justify-between text-success"><dt>{`${dict.cart.discount} (${quote.coupon})`}</dt><dd>{`−${price(quote.discount)}`}</dd></div>}
               <div className="flex justify-between"><dt>{dict.cart.shipping}</dt><dd>{quote.shipping === null ? <span className="text-muted">{dict.cart.calculatedAtCheckout}</span> : quote.shipping === 0 ? c.free : price(quote.shipping)}</dd></div>
               {quote.taxTotal + quote.dutiesTotal > 0 && <div className="flex justify-between"><dt>{dict.cart.taxes}</dt><dd>{price(quote.taxTotal + quote.dutiesTotal)}</dd></div>}
               <div className="flex justify-between border-t border-line pt-3 text-base font-medium"><dt>{dict.cart.total}</dt><dd>{price(quote.total)}</dd></div>

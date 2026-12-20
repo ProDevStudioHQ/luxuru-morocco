@@ -82,7 +82,7 @@ export function ProductCard({ product: p, priority = false, sizes = "(min-width:
         <div className="mt-auto pt-4">
           {p.quickAddVariantId ? (
             <button type="button" onClick={quickAdd} disabled={adding} aria-label={`${added ? dict.catalog.added : dict.product.addToBag}: ${p.name}`} className={`${cta} ${added ? "border-success bg-success text-white" : ""}`}>
-              {added ? <><Icon name="check" size={16} />{dict.catalog.added}</> : dict.product.addToBag}
+              {added ? <span key="added" className="inline-flex items-center gap-2"><Icon name="check" size={16} />{dict.catalog.added}</span> : <span key="add">{dict.product.addToBag}</span>}
             </button>
           ) : (
             <Link href={href} className={cta}>{p.isQuoteOnly ? dict.product.requestQuote : dict.catalog.viewPiece}<Icon name="arrowRight" size={15} className="flip-rtl" /></Link>

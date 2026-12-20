@@ -10,7 +10,7 @@ const en = {
     explore: "Explore the collection", discover: "Discover", learnMore: "Learn more", readMore: "Read more", save: "Save", cancel: "Cancel", remove: "Remove",
     loading: "Loading…", back: "Back", continue: "Continue", submit: "Submit", required: "Required", optional: "Optional", demo: "Demo content",
     edit: "Edit", delete: "Delete", yes: "Yes", no: "No", or: "or", email: "Email", phone: "Phone", name: "Name", message: "Message",
-    errorGeneric: "Something went wrong. Please try again.", tooManyRequests: "Too many attempts. Please wait a moment and try again.",
+    tryAgain: "Try again", errorGeneric: "Something went wrong. Please try again.", tooManyRequests: "Too many attempts. Please wait a moment and try again.",
     notFound: "We couldn't find that page.", backHome: "Return home", from: "From", priceOnRequest: "Price on request",
   },
   home: {

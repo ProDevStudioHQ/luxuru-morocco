@@ -25,6 +25,7 @@ import { CookieConsent } from "@/components/layout/CookieConsent";
 import { VisitTracker } from "@/components/layout/VisitTracker";
 import { JsonLd, organizationLd } from "@/lib/seo";
 import { countryOptions } from "@/lib/countries";
+import { translateSafeScript } from "@/lib/translate-safe";
 import { themeCss } from "@/lib/theme";
 import { cardRatio } from "@/lib/services/photo-shape";
 
@@ -79,6 +80,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
   return (
     <html lang={locale} dir={dir(locale)} style={{ "--card-ratio": cards } as React.CSSProperties} className={`${display.variable} ${body.variable} ${mono.variable} ${arDisplay.variable} ${arBody.variable}`} suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: translateSafeScript }} />
         {/* Theme before first paint (no flash). Static string, no user input. */}
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         {/* Dashboard colours: built only from validated #rrggbb values (src/lib/theme.ts). */}

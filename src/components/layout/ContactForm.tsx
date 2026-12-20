@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useFormAction } from "@/components/ui/useFormAction";
 import Script from "next/script";
 import { submitContact, type FormState } from "@/app/actions/forms";
 import { useShop } from "./ShopProvider";
@@ -10,11 +10,11 @@ const SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
 
 export function ContactForm() {
   const { dict, locale } = useShop();
-  const [state, action, pending] = useActionState<FormState, FormData>(submitContact, {});
+  const [state, action, pending] = useFormAction<FormState>("submitContact", submitContact, {});
   if (state.ok) return <p role="status" className="notice-ok">{state.message}</p>;
   const err = (k: string) => (state.errors?.[k] ? <p className="field-error">{state.errors[k]}</p> : null);
   return (
-    <form action={action} className="grid gap-5 sm:grid-cols-2" noValidate>
+    <form {...action} className="grid gap-5 sm:grid-cols-2" noValidate>
       <input type="hidden" name="locale" value={locale} />
       <div aria-hidden className="sr-only"><input name="website" tabIndex={-1} autoComplete="off" /></div>
       <label><span className="label">{dict.common.name}</span><input name="name" required autoComplete="name" className="input" aria-invalid={!!state.errors?.name} />{err("name")}</label>

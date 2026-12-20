@@ -9,6 +9,12 @@ import type { CartSnapshot, MoneyContext } from "@/lib/services/snapshot";
 import { convertMinor, formatMoney } from "@/lib/money";
 import { addToCartAction, applyCouponAction, toggleWishlistAction, updateQuantityAction } from "@/app/actions/shop";
 import { track } from "@/lib/analytics-client";
+import { live } from "@/lib/live-action";
+
+const addToCart = live("addToCartAction", addToCartAction), updateQuantity = live("updateQuantityAction", updateQuantityAction);
+const sendCoupon = live("applyCouponAction", applyCouponAction), sendWish = live("toggleWishlistAction", toggleWishlistAction);
+/** No connection: the same shape as a refusal, so buttons never stay locked. */
+const failed = (): { ok: false; error: string; cart?: CartSnapshot } => ({ ok: false, error: "failed" });
 
 type Toast = { id: number; text: string; tone: "ok" | "error" };
 type Ctx = {
@@ -53,7 +59,7 @@ export function ShopProvider({ children, locale, dict, money, initialCart, initi
   const errorText = useCallback((e: string) => (e === "out_of_stock" ? dict.catalog.soldOut : e === "rate_limited" ? dict.common.tooManyRequests : e === "invalid_code" ? dict.cart.invalidCode : dict.common.errorGeneric), [dict]);
 
   const add = useCallback(async (variantId: string, qty = 1, opts: { openDrawer?: boolean } = { openDrawer: true }) => {
-    const r = await addToCartAction(locale, variantId, qty);
+    const r = await addToCart(locale, variantId, qty).catch(failed);
     if (r.cart) setCart(r.cart);
     if (!r.ok) { notify(errorText(r.error), "error"); return false; }
     track("add_to_cart", { meta: { variantId, qty } });
@@ -64,20 +70,20 @@ export function ShopProvider({ children, locale, dict, money, initialCart, initi
   const update = useCallback(async (itemId: string, qty: number) => {
     if (qty <= 0) track("remove_from_cart", { itemId });
     startTransition(async () => {
-      const r = await updateQuantityAction(locale, itemId, qty);
+      const r = await updateQuantity(locale, itemId, qty).catch(failed);
       if (r.ok) setCart(r.cart); else notify(errorText(r.error), "error");
     });
   }, [locale, notify, errorText]);
 
   const applyCoupon = useCallback(async (code: string) => {
-    const r = await applyCouponAction(locale, code);
+    const r = await sendCoupon(locale, code).catch(failed);
     if (r.cart) setCart(r.cart);
     if (!r.ok) { notify(errorText(r.error), "error"); return false; }
     return true;
   }, [locale, notify, errorText]);
 
   const toggleWish = useCallback(async (productId: string) => {
-    const r = await toggleWishlistAction(productId);
+    const r = await sendWish(productId).catch(() => ({ ok: false, inWishlist: false }));
     if (!r.ok) return notify(dict.common.errorGeneric, "error");
     setWishlist((s) => { const n = new Set(s); if (r.inWishlist) n.add(productId); else n.delete(productId); return n; });
   }, [notify, dict]);

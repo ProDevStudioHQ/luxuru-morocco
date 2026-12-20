@@ -46,8 +46,9 @@ export function PurchasePanel({ productId, variants, compareAtPrice, isQuoteOnly
 
   return (
     <div>
+      {/* Text that changes is alone in its element: on a page translated by the browser, text beside other nodes would keep the old price. */}
       <p className="text-2xl" aria-live="polite">
-        {isQuoteOnly ? dict.common.priceOnRequest : variant ? price(variant.price) : "—"}
+        <span>{isQuoteOnly ? dict.common.priceOnRequest : variant ? price(variant.price) : "—"}</span>
         {!isQuoteOnly && compareAtPrice && variant && compareAtPrice > variant.price && <s className="ms-3 text-lg text-muted">{price(compareAtPrice)}</s>}
       </p>
 
@@ -71,8 +72,8 @@ export function PurchasePanel({ productId, variants, compareAtPrice, isQuoteOnly
 
       <p className={`mt-6 flex items-center gap-2 text-sm ${variant && variant.stock <= 0 && !variant.allowBackorder ? "text-danger" : "text-muted"}`}>
         <span className={`size-1.5 rounded-full ${variant && (variant.stock > 0) ? "bg-success" : variant?.allowBackorder ? "bg-gold" : "bg-danger"}`} aria-hidden />
-        {isQuoteOnly ? dict.catalog.madeToOrder : availabilityText}
-        {variant && <span className="ms-auto text-xs">{dict.product.sku}: {variant.sku}</span>}
+        <span>{isQuoteOnly ? dict.catalog.madeToOrder : availabilityText}</span>
+        {variant && <span className="ms-auto text-xs">{`${dict.product.sku}: ${variant.sku}`}</span>}
       </p>
 
       {!isQuoteOnly && (

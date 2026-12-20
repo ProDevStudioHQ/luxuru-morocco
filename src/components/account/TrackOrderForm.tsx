@@ -1,16 +1,16 @@
 "use client";
 
-import { useActionState } from "react";
+import { useFormAction } from "@/components/ui/useFormAction";
 import { requestLookupCode, verifyLookupCode, type TrackState } from "@/app/actions/track";
 import { useShop } from "@/components/layout/ShopProvider";
 
 export function TrackOrderForm({ defaultNumber }: { defaultNumber?: string }) {
   const { dict, locale } = useShop();
-  const [req, requestAction, p1] = useActionState<TrackState, FormData>(requestLookupCode, { step: "request" });
-  const [ver, verifyAction, p2] = useActionState<TrackState, FormData>(verifyLookupCode, { step: "verify" });
+  const [req, requestAction, p1] = useFormAction<TrackState>("requestLookupCode", requestLookupCode, { step: "request" });
+  const [ver, verifyAction, p2] = useFormAction<TrackState>("verifyLookupCode", verifyLookupCode, { step: "verify" });
   if (req.step === "verify") {
     return (
-      <form action={verifyAction} className="grid gap-5">
+      <form {...verifyAction} className="grid gap-5">
         <p className="notice" role="status">{req.message}</p>
         <input type="hidden" name="locale" value={locale} />
         <input type="hidden" name="number" value={req.number} />
@@ -21,7 +21,7 @@ export function TrackOrderForm({ defaultNumber }: { defaultNumber?: string }) {
     );
   }
   return (
-    <form action={requestAction} className="grid gap-5">
+    <form {...requestAction} className="grid gap-5">
       <input type="hidden" name="locale" value={locale} />
       <label><span className="label">{dict.account.order}</span><input name="number" required defaultValue={defaultNumber} placeholder="LM-000000-XXXXX" className="input uppercase" autoComplete="off" /></label>
       <label><span className="label">{dict.common.email}</span><input name="email" type="email" required className="input" autoComplete="email" /></label>

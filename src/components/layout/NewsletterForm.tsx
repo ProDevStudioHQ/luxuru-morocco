@@ -1,19 +1,20 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useId } from "react";
+import { useId } from "react";
+import { useFormAction } from "@/components/ui/useFormAction";
 import { subscribeNewsletter, type FormState } from "@/app/actions/forms";
 import { useShop } from "./ShopProvider";
 import { lp } from "@/lib/i18n/config";
 
 export function NewsletterForm({ tone = "dark" }: { tone?: "dark" | "light" }) {
   const { dict, locale } = useShop();
-  const [state, action, pending] = useActionState<FormState, FormData>(subscribeNewsletter, {});
+  const [state, action, pending] = useFormAction<FormState>("subscribeNewsletter", subscribeNewsletter, {});
   const id = useId();
   const light = tone === "light";
   if (state.ok) return <p role="status" className={`rounded-full px-5 py-3 text-[0.9375rem] font-medium ${light ? "bg-white/10 text-white" : "bg-sand"}`}>{state.message}</p>;
   return (
-    <form action={action} noValidate className="w-full">
+    <form {...action} noValidate className="w-full">
       <input type="hidden" name="locale" value={locale} />
       <div aria-hidden className="sr-only"><label>Website<input name="website" tabIndex={-1} autoComplete="off" /></label></div>
       <div className={`flex items-center gap-1 rounded-full p-1 ps-5 ${light ? "bg-white/10 ring-1 ring-white/20 focus-within:ring-white/60" : "bg-surface ring-1 ring-line-strong focus-within:ring-ink"}`}>

@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { orderStatusAction, retryPaymentAction } from "@/app/actions/order-status";
+import { live } from "@/lib/live-action";
 import { useShop } from "@/components/layout/ShopProvider";
 
 export function ConfirmationStatus({ number, token, status }: { number: string; token?: string; status: string }) {
@@ -16,7 +17,7 @@ export function ConfirmationStatus({ number, token, status }: { number: string; 
     let n = 0;
     const id = setInterval(async () => {
       n++;
-      const s = await orderStatusAction(number, token);
+      const s = await live("orderStatusAction", orderStatusAction)(number, token).catch(() => null);
       if ((s && s !== "PENDING_PAYMENT") || n > 40) { clearInterval(id); router.refresh(); }
     }, 3000);
     return () => clearInterval(id);
@@ -27,7 +28,7 @@ export function ConfirmationStatus({ number, token, status }: { number: string; 
     <>
       <button type="button" className={status === "PAYMENT_FAILED" ? "btn-primary mt-6" : "mt-4 text-sm link"} disabled={busy} onClick={async () => {
         setBusy(true);
-        const r = await retryPaymentAction(number, token);
+        const r = await live("retryPaymentAction", retryPaymentAction)(number, token).catch(() => null);
         if (!r) { setBusy(false); return; }
         if (r.kind === "redirect") window.location.href = r.url; else setForm(r);
       }}>{busy ? dict.common.loading : dict.checkout.retryPayment}</button>

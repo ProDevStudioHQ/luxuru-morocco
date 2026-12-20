@@ -9,6 +9,7 @@ import { Icon } from "@/components/ui/Icon";
 import { useShop } from "./ShopProvider";
 import { localeNames, locales, lp, fmt, type Locale } from "@/lib/i18n/config";
 import { setCurrencyAction } from "@/app/actions/shop";
+import { live } from "@/lib/live-action";
 import { ThemeToggle } from "./ThemeToggle";
 import { Wordmark } from "./Wordmark";
 import { categoryIcon } from "@/lib/category-icons";
@@ -288,7 +289,7 @@ export function LocaleCurrency({ currencies, tone = "current", placement = "down
           label={dict.nav.currency} tone={tone} placement={placement} busy={pending}
           trigger={<>{hasFlag(CURRENCY_FLAG[money.code]) ? <Flag code={CURRENCY_FLAG[money.code]} className="h-3.5 w-5" /> : <span className={`flex size-5 items-center justify-center rounded-full text-[0.625rem] font-bold ${tone === "light" ? "bg-glow text-night" : "bg-primary text-on-primary"}`} aria-hidden>{symbolOf(money.code, locale).slice(0, 2)}</span>}{money.code}</>}
           options={currencies.map((c) => ({ value: c.code, selected: c.code === money.code, main: `${c.code} · ${symbolOf(c.code, locale)}`, sub: c.name, badge: hasFlag(CURRENCY_FLAG[c.code]) ? <Flag code={CURRENCY_FLAG[c.code]} className="h-5 w-[1.875rem]" /> : <span className="flex size-8 items-center justify-center rounded-lg bg-tint text-[0.8125rem] font-bold text-primary-ink">{symbolOf(c.code, locale).slice(0, 3)}</span> }))}
-          onSelect={async (v) => { setPending(true); await setCurrencyAction(v); router.refresh(); setPending(false); }}
+          onSelect={async (v) => { setPending(true); await live("setCurrencyAction", setCurrencyAction)(v).catch(() => null); router.refresh(); setPending(false); }}
         />
       )}
     </div>

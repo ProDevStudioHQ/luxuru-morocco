@@ -12,7 +12,7 @@ const fr: Dictionary = {
     explore: "Découvrir la collection", discover: "Découvrir", learnMore: "En savoir plus", readMore: "Lire la suite", save: "Enregistrer", cancel: "Annuler", remove: "Retirer",
     loading: "Chargement…", back: "Retour", continue: "Continuer", submit: "Envoyer", required: "Obligatoire", optional: "Facultatif", demo: "Contenu de démonstration",
     edit: "Modifier", delete: "Supprimer", yes: "Oui", no: "Non", or: "ou", email: "E-mail", phone: "Téléphone", name: "Nom", message: "Message",
-    errorGeneric: "Une erreur est survenue. Veuillez réessayer.", tooManyRequests: "Trop de tentatives. Veuillez patienter un instant.",
+    tryAgain: "Réessayer", errorGeneric: "Une erreur est survenue. Veuillez réessayer.", tooManyRequests: "Trop de tentatives. Veuillez patienter un instant.",
     notFound: "Cette page est introuvable.", backHome: "Retour à l'accueil", from: "À partir de", priceOnRequest: "Prix sur demande",
   },
   home: {

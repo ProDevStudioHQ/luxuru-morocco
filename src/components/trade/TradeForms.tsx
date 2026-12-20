@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useFormAction } from "@/components/ui/useFormAction";
 import Link from "next/link";
 import { lp } from "@/lib/i18n/config";
 import type { FormState } from "@/app/actions/forms";
@@ -15,11 +15,11 @@ type Defaults = { companyName?: string; businessType?: string; country?: string;
 export function TradeApplyForm({ defaults = {} }: { defaults?: Defaults }) {
   const { dict, locale, countries } = useShop();
   const t = dict.trade as Record<string, string>;
-  const [state, action, pending] = useActionState<FormState, FormData>(applyForTrade, {});
+  const [state, action, pending] = useFormAction<FormState>("applyForTrade", applyForTrade, {});
   if (state.ok) return <p role="status" className="notice-ok">{state.message}</p>;
   const err = (k: string) => !!state.errors?.[k];
   return (
-    <form action={action} className="grid gap-4 sm:grid-cols-2">
+    <form {...action} className="grid gap-4 sm:grid-cols-2">
       <input type="hidden" name="locale" value={locale} />
       <div aria-hidden className="sr-only"><input name="website_hp" tabIndex={-1} autoComplete="off" /></div>
       <label><span className="label">{t.companyName}</span><input name="companyName" required minLength={2} maxLength={160} className="input" autoComplete="organization" defaultValue={defaults.companyName} aria-invalid={err("companyName")} /></label>
@@ -47,7 +47,7 @@ export function TradeApplyForm({ defaults = {} }: { defaults?: Defaults }) {
 export function TradeQuoteForm({ productId, defaultCountry }: { productId: string; defaultCountry?: string }) {
   const { dict, locale, countries } = useShop();
   const t = dict.trade;
-  const [state, action, pending] = useActionState<FormState, FormData>(requestTradeQuote, {});
+  const [state, action, pending] = useFormAction<FormState>("requestTradeQuote", requestTradeQuote, {});
   if (state.ok) return (
     <div role="status" className="notice-ok">
       <p>{state.message}</p>
@@ -56,7 +56,7 @@ export function TradeQuoteForm({ productId, defaultCountry }: { productId: strin
   );
   const err = (k: string) => !!state.errors?.[k];
   return (
-    <form action={action} className="grid gap-4 sm:grid-cols-2">
+    <form {...action} className="grid gap-4 sm:grid-cols-2">
       <input type="hidden" name="locale" value={locale} />
       <input type="hidden" name="productId" value={productId} />
       <label><span className="label">{t.quantity}</span><input name="quantity" type="number" inputMode="numeric" min={1} max={100000} required defaultValue={2} className="input" aria-invalid={err("quantity")} /></label>

@@ -5,6 +5,7 @@ import { Icon } from "@/components/ui/Icon";
 import { useShop } from "@/components/layout/ShopProvider";
 import { fmt, lp } from "@/lib/i18n/config";
 import { estimateShippingAction, type EstimateResult } from "@/app/actions/product";
+import { live } from "@/lib/live-action";
 
 export function ShippingEstimator({ variantId, quantity, defaultCountry }: { variantId: string; quantity: number; defaultCountry?: string }) {
   const { dict, locale, price } = useShop();
@@ -15,7 +16,7 @@ export function ShippingEstimator({ variantId, quantity, defaultCountry }: { var
   const run = async () => {
     if (!country) return;
     setLoading(true);
-    setResult(await estimateShippingAction(variantId, quantity, country));
+    setResult(await live("estimateShippingAction", estimateShippingAction)(variantId, quantity, country).catch(() => ({ status: "error" as const })));
     setLoading(false);
   };
   const cname = country ? countryName(country) : "";

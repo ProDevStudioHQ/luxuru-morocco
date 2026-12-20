@@ -1,13 +1,14 @@
 "use client";
 
-import { useActionState, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
+import { useFormAction } from "@/components/ui/useFormAction";
 import { submitQuote, type FormState } from "@/app/actions/forms";
 import { useShop } from "@/components/layout/ShopProvider";
 
 /** Bespoke/custom product quotation. `fields` are the configurable options defined per product. */
 export function QuoteForm({ productId, fields, type = "CUSTOM_PRODUCT", sizes }: { productId?: string; /** Ask for a custom size: which dimensions to offer. */ sizes?: ("Width" | "Depth" | "Height" | "Diameter")[]; fields: { name: string; choices?: string[] }[]; type?: "CUSTOM_PRODUCT" | "SHIPPING" }) {
   const { dict, locale } = useShop();
-  const [state, action, pending] = useActionState<FormState, FormData>(submitQuote, {});
+  const [state, action, pending] = useFormAction<FormState>("submitQuote", submitQuote, {});
   const { countries, countryName } = useShop();
   const [noSize, setNoSize] = useState(false);
   if (state.ok) return <p role="status" className="notice-ok">{state.message}</p>;
@@ -21,7 +22,7 @@ export function QuoteForm({ productId, fields, type = "CUSTOM_PRODUCT", sizes }:
   };
   const err = (k: string) => state.errors?.[k];
   return (
-    <form action={action} onSubmit={checkSizes} className="grid gap-4 sm:grid-cols-2">
+    <form {...action} onSubmit={(e) => { checkSizes(e); action.onSubmit(e); }} className="grid gap-4 sm:grid-cols-2">
       <input type="hidden" name="locale" value={locale} />
       <input type="hidden" name="type" value={type} />
       {productId && <input type="hidden" name="productId" value={productId} />}
