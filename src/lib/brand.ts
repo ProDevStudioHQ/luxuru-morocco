@@ -4,6 +4,10 @@ const SMALL_CAPS: Record<string, string> = {
   "ᴍ": "m", "ɴ": "n", "ᴏ": "o", "ᴘ": "p", "ǫ": "q", "ʀ": "r", "ꜱ": "s", "ᴛ": "t", "ᴜ": "u", "ᴠ": "v", "ᴡ": "w", "ʏ": "y", "ᴢ": "z",
 };
 
+/** Round logo shipped with the site; a logo uploaded in the dashboard replaces it. */
+export const DEFAULT_LOGO = "/brand/logo.png";
+export const logoOf = (url: string | null | undefined) => url || DEFAULT_LOGO;
+
 export const titleCase = (s: string) => s.toLowerCase().replace(/(^|\s)(\p{L})/gu, (_, sp: string, c: string) => sp + c.toUpperCase());
 
 /**

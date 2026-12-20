@@ -74,7 +74,7 @@ export function ProductRail({ products, label, categorySlug, total }: { products
     <div className="relative">
       <ul ref={ref} aria-label={label} aria-busy={loading} className="scrollbar-none -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-4 px-4 pb-4 pt-1 sm:mx-0 sm:gap-5 sm:scroll-px-0 sm:px-0">
         {items.map((p) => (
-          <li key={p.id} className="w-[86%] shrink-0 snap-start sm:w-[47%] lg:w-[32%]"><ProductCard product={p} sizes="(min-width:1024px) 33vw, (min-width:640px) 47vw, 86vw" /></li>
+          <li key={p.id} className="w-[64%] shrink-0 snap-start sm:w-[47%] lg:w-[32%]"><ProductCard product={p} sizes="(min-width:1024px) 33vw, (min-width:640px) 47vw, 64vw" /></li>
         ))}
         {loading && Array.from({ length: 2 }, (_, i) => (
           <li key={`sk-${i}`} className="w-[86%] shrink-0 sm:w-[47%] lg:w-[32%]" aria-hidden>

@@ -4,7 +4,7 @@ export function GridSkeleton({ count = 8, banner = true }: { count?: number; ban
     <div className="container-lm pb-16" aria-busy="true" aria-live="polite">
       <span className="sr-only">Loading…</span>
       {banner && <div className="skeleton mt-4 h-40 rounded-[28px] sm:h-48" />}
-      <div className="mt-8 grid gap-5 sm:grid-cols-2">
+      <div className="mt-8 grid grid-cols-2 gap-3 sm:gap-5">
         {Array.from({ length: count }, (_, i) => (
           <div key={i} className="rounded-[26px] border border-tint-deep bg-tint p-2 sm:p-2.5">
             <div className="skeleton aspect-[var(--card-ratio)] rounded-[20px]" />

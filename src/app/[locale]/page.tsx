@@ -369,10 +369,10 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             <h2 id="social-title" className="h2">{d.home.socialTitle}</h2>
             {social.instagram && <a href={social.instagram} target="_blank" rel="noopener noreferrer" className="btn-outline btn-sm shrink-0"><Icon name="instagram" size={16} />{d.home.socialCta}</a>}
           </div>
-          <ul className="grid grid-cols-3 gap-2 sm:gap-3 lg:grid-cols-6">
-            {home.social.slice(0, 6).map((s, i) => {
+          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
+            {home.social.slice(0, 8).map((s, i) => {
               const href = s.href || social.instagram;
-              const img = <Image src={s.imageUrl} alt={tr(s.alt, locale)} fill sizes="(min-width:1024px) 16vw, 33vw" className="object-cover" />;
+              const img = <Image src={s.imageUrl} alt={tr(s.alt, locale)} fill sizes="(min-width:1400px) 340px, (min-width:640px) 25vw, 50vw" className="object-cover" />;
               return (
                 <li key={i} className="frame zoom-on-hover aspect-square rounded-[var(--radius-sm)]">
                   {href ? <a href={href} target="_blank" rel="noopener noreferrer" className="absolute inset-0">{img}<span className="sr-only">Instagram</span></a> : img}

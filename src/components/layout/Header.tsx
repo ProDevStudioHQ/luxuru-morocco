@@ -11,7 +11,7 @@ import { localeNames, locales, lp, fmt, type Locale } from "@/lib/i18n/config";
 import { setCurrencyAction } from "@/app/actions/shop";
 import { live } from "@/lib/live-action";
 import { ThemeToggle } from "./ThemeToggle";
-import { Wordmark } from "./Wordmark";
+import { logoOf } from "@/lib/brand";
 import { categoryIcon } from "@/lib/category-icons";
 
 export type NavCategory = { slug: string; name: string; imageUrl: string | null; children: { slug: string; name: string; imageUrl: string | null }[] };
@@ -99,11 +99,7 @@ export function Header({ brandName, logoUrl, categories, currencies, signedIn, e
           </button>
 
           <Link href={home} className="flex min-w-0 shrink items-center xl:shrink-0" aria-label={brandName}>
-            {logoUrl ? (
-              <Image src={logoUrl} alt={brandName} width={180} height={44} className="h-8 w-auto lg:h-9" priority />
-            ) : (
-              <Wordmark name={brandName} />
-            )}
+            <Image src={logoOf(logoUrl)} alt={brandName} width={112} height={112} className="size-11 shrink-0 rounded-full object-cover ring-1 ring-glow/40 sm:size-14" priority />
           </Link>
 
           <nav aria-label="Primary" className="mx-auto hidden xl:block">
@@ -140,7 +136,7 @@ export function Header({ brandName, logoUrl, categories, currencies, signedIn, e
       </header>
 
       {searchOpen && <SearchOverlay onClose={() => setSearchOpen(false)} />}
-      {mobileOpen && <MobileMenu items={mobileItems} currencies={currencies} signedIn={signedIn} onClose={() => setMobileOpen(false)} brandName={brandName} />}
+      {mobileOpen && <MobileMenu items={mobileItems} currencies={currencies} signedIn={signedIn} onClose={() => setMobileOpen(false)} brandName={brandName} logoUrl={logoUrl} />}
     </>
   );
 }
@@ -378,7 +374,7 @@ function SearchOverlay({ onClose }: { onClose: () => void }) {
   );
 }
 
-function MobileMenu({ items, currencies, signedIn, onClose, brandName }: { items: NavItem[]; currencies: { code: string; name: string }[]; signedIn: boolean; onClose: () => void; brandName: string }) {
+function MobileMenu({ items, currencies, signedIn, onClose, brandName, logoUrl }: { items: NavItem[]; currencies: { code: string; name: string }[]; signedIn: boolean; onClose: () => void; brandName: string; logoUrl: string | null }) {
   const { locale, dict } = useShop();
   const [open, setOpen] = useState<string | null>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -388,7 +384,7 @@ function MobileMenu({ items, currencies, signedIn, onClose, brandName }: { items
       <div className="absolute inset-0 bg-night/50 backdrop-blur-sm animate-fade" onClick={onClose} />
       <div className="absolute inset-y-0 start-0 flex w-[min(88vw,400px)] flex-col bg-surface text-ink shadow-drawer animate-[rise_.4s_var(--ease-luxe)_both]">
         <div className="bg-night-glow flex h-16 items-center justify-between px-4 text-white">
-          <Wordmark name={brandName} />
+          <Image src={logoOf(logoUrl)} alt={brandName} width={88} height={88} className="size-11 rounded-full object-cover ring-1 ring-glow/40" />
           <button ref={closeRef} type="button" className="btn-icon -me-2.5 hover:bg-white/10" aria-label={dict.nav.close} onClick={onClose}><Icon name="close" /></button>
         </div>
         <nav aria-label="Mobile" className="flex-1 overflow-y-auto px-4 py-3">

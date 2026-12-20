@@ -93,7 +93,7 @@ export function Gallery({ items }: { items: GalleryItem[] }) {
       )}
 
       {/* Main stage */}
-      <div className="relative mx-auto w-full" style={{ maxWidth: `calc(85vh * ${shape})` }} {...swipe}>
+      <div className="relative mx-auto w-full [--stage:62vh] lg:[--stage:85vh]" style={{ maxWidth: `calc(var(--stage) * ${shape})` }} {...swipe}>
         <div
           style={{ aspectRatio: shape }}
           className={`frame rounded-[var(--radius-md)] ${current.kind !== "VIDEO" ? "cursor-zoom-in" : ""}`}

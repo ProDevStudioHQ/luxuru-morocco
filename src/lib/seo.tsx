@@ -3,6 +3,7 @@ import { env } from "@/lib/env";
 import { locales, type Locale } from "@/lib/i18n/config";
 import type { BrandSettings, ContactSettings, SocialSettings } from "@/lib/services/settings";
 import { tr } from "@/lib/services/settings";
+import { logoOf } from "@/lib/brand";
 import { toMajorString, decimalsFor } from "@/lib/money";
 
 /** Canonical + hreflang alternates for a locale-independent path (e.g. "/shop"). */
@@ -29,7 +30,7 @@ export function organizationLd(brand: BrandSettings, social: SocialSettings, con
     name: brand.name,
     ...(brand.legalName ? { legalName: brand.legalName } : {}),
     url: env.siteUrl,
-    ...(brand.logoUrl ? { logo: absUrl(brand.logoUrl) } : {}),
+    logo: absUrl(logoOf(brand.logoUrl)),
     description: tr(brand.description, "en"),
     ...(sameAs.length ? { sameAs } : {}),
     ...(contact.email || contact.phone ? { contactPoint: [{ "@type": "ContactPoint", contactType: "customer service", ...(contact.email ? { email: contact.email } : {}), ...(contact.phone ? { telephone: contact.phone } : {}), availableLanguage: ["English", "French", "Arabic"] }] } : {}),

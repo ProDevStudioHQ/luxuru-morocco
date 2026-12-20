@@ -8,7 +8,7 @@ import { useShop } from "@/components/layout/ShopProvider";
 import { lp, fmt } from "@/lib/i18n/config";
 import type { ProductCard as Card } from "@/lib/services/catalog";
 
-export function ProductCard({ product: p, priority = false, sizes = "(min-width:1024px) 33vw, (min-width:640px) 50vw, 100vw" }: { product: Card; priority?: boolean; sizes?: string }) {
+export function ProductCard({ product: p, priority = false, sizes = "(min-width:1024px) 33vw, (min-width:640px) 50vw, 50vw" }: { product: Card; priority?: boolean; sizes?: string }) {
   const { dict, locale, price, add, wishlist, toggleWish } = useShop();
   const [adding, setAdding] = useState(false);
   const [added, setAdded] = useState(false);
@@ -42,11 +42,11 @@ export function ProductCard({ product: p, priority = false, sizes = "(min-width:
 
   const kind = p.type === "TABLE" ? dict.catalog.kindTable : p.type === "ART" ? dict.catalog.kindArt : "";
   const meta = [kind, p.material].filter(Boolean).join(" · ");
-  const cta = "flex h-11 w-full items-center justify-center gap-2 rounded-full border border-ink/70 text-sm font-semibold transition-colors hover:border-ink hover:bg-ink hover:text-surface disabled:opacity-60";
+  const cta = "flex h-10 w-full items-center justify-center gap-1.5 rounded-full border border-ink/70 px-2 text-[0.8125rem] font-semibold sm:h-11 sm:gap-2 sm:text-sm transition-colors hover:border-ink hover:bg-ink hover:text-surface disabled:opacity-60";
 
   return (
-    <article className="group relative flex h-full flex-col rounded-[24px] bg-surface p-2.5 shadow-soft transition-shadow duration-500 hover:shadow-lift sm:p-3">
-      <div className="frame zoom-on-hover aspect-[var(--card-ratio)] rounded-[18px] bg-sand">
+    <article className="group relative flex h-full flex-col rounded-[20px] bg-surface p-2 sm:rounded-[24px] sm:p-2.5 shadow-soft transition-shadow duration-500 hover:shadow-lift sm:p-3">
+      <div className="frame zoom-on-hover aspect-[var(--card-ratio)] rounded-[14px] bg-sand sm:rounded-[18px]">
         <Link href={href} aria-label={p.name} className="absolute inset-0">
           {p.image && <Image src={p.image.url} alt={p.image.alt} fill sizes={sizes} priority={priority} className={`object-cover transition-opacity duration-700 ${p.hoverImage ? "group-hover:opacity-0" : ""}`} />}
           {p.hoverImage && <Image src={p.hoverImage.url} alt="" fill sizes={sizes} className="object-cover opacity-0 transition-opacity duration-700 group-hover:opacity-100" />}
@@ -57,14 +57,14 @@ export function ProductCard({ product: p, priority = false, sizes = "(min-width:
           </div>
         )}
         <button type="button" onClick={() => toggleWish(p.id)} aria-pressed={inWish} aria-label={inWish ? dict.catalog.removeFromWishlist : dict.catalog.addToWishlist}
-          className={`absolute end-2.5 top-2.5 flex size-10 items-center justify-center rounded-full shadow-soft transition-[transform,background-color,color] hover:scale-105 ${inWish ? "bg-accent text-white" : "bg-surface/90 text-accent backdrop-blur-sm hover:bg-surface"}`}>
+          className={`absolute end-2 top-2 flex size-9 items-center sm:end-2.5 sm:top-2.5 sm:size-10 justify-center rounded-full shadow-soft transition-[transform,background-color,color] hover:scale-105 ${inWish ? "bg-accent text-white" : "bg-surface/90 text-accent backdrop-blur-sm hover:bg-surface"}`}>
           <Icon name="heart" size={18} className={inWish ? "fill-white" : ""} />
         </button>
       </div>
-      <div className="flex flex-1 flex-col px-1.5 pb-1 pt-4">
+      <div className="flex flex-1 flex-col px-1 pb-1 pt-3 sm:px-1.5 sm:pt-4">
         <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
           <h3 className="min-w-0 font-serif text-[1.0625rem] leading-tight sm:text-[1.375rem] lg:text-[1.5rem]"><Link href={href} className="underline-offset-4 hover:underline">{p.name}</Link></h3>
-          <p className="shrink-0 font-mono text-[0.875rem] text-ink">
+          <p className="shrink-0 font-mono text-[0.8125rem] text-ink sm:text-[0.875rem]">
             {p.isQuoteOnly ? <span className="text-muted">{dict.common.priceOnRequest}</span> : (
               <>
                 {p.hasPriceRange && <span className="text-muted">{dict.common.from} </span>}
@@ -79,7 +79,7 @@ export function ProductCard({ product: p, priority = false, sizes = "(min-width:
           {p.dims ? <span dir="ltr">{p.dims}</span> : <span />}
           <span className={`inline-flex items-center gap-1.5 ${stockTone.split(" ")[0]}`}><span className={`size-1.5 rounded-full ${stockTone.split(" ")[1]}`} aria-hidden />{availability}</span>
         </div>
-        <div className="mt-auto pt-4">
+        <div className="mt-auto pt-3 sm:pt-4">
           {p.quickAddVariantId ? (
             <button type="button" onClick={quickAdd} disabled={adding} aria-label={`${added ? dict.catalog.added : dict.product.addToBag}: ${p.name}`} className={`${cta} ${added ? "border-success bg-success text-white" : ""}`}>
               {added ? <span key="added" className="inline-flex items-center gap-2"><Icon name="check" size={16} />{dict.catalog.added}</span> : <span key="add">{dict.product.addToBag}</span>}
@@ -95,7 +95,7 @@ export function ProductCard({ product: p, priority = false, sizes = "(min-width:
 
 export function ProductGrid({ products, priorityCount = 0, cols = "lg:grid-cols-3" }: { products: Card[]; priorityCount?: number; cols?: string }) {
   return (
-    <ul className={`grid gap-5 sm:grid-cols-2 ${cols}`}>
+    <ul className={`grid grid-cols-2 gap-3 sm:gap-5 ${cols}`}>
       {products.map((p, i) => <li key={p.id}><ProductCard product={p} priority={i < priorityCount} /></li>)}
     </ul>
   );

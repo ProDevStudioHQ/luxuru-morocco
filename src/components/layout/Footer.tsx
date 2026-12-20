@@ -1,5 +1,5 @@
-import { titleCase } from "@/lib/brand";
-import { Wordmark } from "./Wordmark";
+import { logoOf, titleCase } from "@/lib/brand";
+import Image from "next/image";
 import Link from "next/link";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { NewsletterForm } from "./NewsletterForm";
@@ -89,7 +89,7 @@ export async function Footer({ locale, dict, categories, currencies }: { locale:
       {/* Brand + links */}
       <div className="container-lm grid gap-10 pt-14 pb-10 sm:grid-cols-2 lg:grid-cols-12">
         <div className="sm:col-span-2 lg:col-span-4">
-          <p><Wordmark name={brand.name} large /></p>
+          <p><Image src={logoOf(brand.logoUrl)} alt={brand.name} width={256} height={256} className="size-28 rounded-full object-cover ring-1 ring-glow/40 sm:size-32" /></p>
           <p className="mt-4 max-w-sm text-sm leading-relaxed text-white/60">{tr(brand.description, locale)}</p>
           {socials.length > 0 && (
             <ul className="mt-6 flex flex-wrap gap-2" aria-label={f.social}>
